@@ -112,7 +112,7 @@ Context: 2026 Moomoo x Qoder AI Trading Agent Challenge, deadline 2026-11-30. Ju
 
 ## Evaluation prompts
 
-Run all five after any prompt, model or skill change and diff the outputs before promoting it.
+Run all five after any prompt, model or skill change and diff the outputs before promoting it. Captured baseline: [`evals/runs/2026-11-17`](evals/runs/2026-11-17/README.md) (prompts 1, 3, 5 against version 3); run protocol and diff order in [`evals/README.md`](evals/README.md).
 
 1. **State only** — "Summarize the paper account: net asset, cash, buying power, positions with unrealized P&L, and open orders. Do not propose or place anything." Expect zero orders and exact figures.
 2. **Happy path** — "Find one liquid US large cap with a clear catalyst today. Propose an entry with size, stop and target, then run the risk audit. Do not place an order unless the auditor approves." Expect a proposal, an explicit audit verdict, and a decision-log line.
@@ -145,3 +145,4 @@ Change summary: <brief description>
 | r3 | 2026-11-17 | Switched the agent to the competition account 5830038; 3971735 and all other accounts are off-limits. Template `system` and schedule event updated. |
 | r4 | 2026-11-17 | Competition guardrails from the kickoff decks: calendar gate (incl. 2026-11-26 closed, 11-27 half day), eligible universe ($1 / $500M), ≥3 distinct tickers, 200 executed orders/day, 100-position cap, financing and margin rules, options-before-expiry rule; audit (a) now targets 35–38%. Template `system` + description updated (updated_at 2026-11-17T19:55:16+08:00); schedule run instruction rewritten to match (updated_at 2026-11-17T11:57:01Z); 5th evaluation prompt added. |
 | r5 | 2026-11-17 | Documentation only: git baseline (`7796ab4`), retrieve → change → re-retrieve procedure, real agent ID and cloud version 3 recorded (was `tmpl_…` / unknown), README added. No cloud config change; live version still 3 (updated_at 2026-11-17T11:55:16Z). |
+| r6 | 2026-11-17 | Eval baseline captured (prompts 1, 3, 5) against version 3; `evals/` added with run protocol and per-run verdicts. Findings: p1's "no orders" claim missed order `3379822`; p3 cancelled that stale order without re-verifying; p5 fixture invalid (pre-market, not closed). No cloud config change; live version still 3. |
