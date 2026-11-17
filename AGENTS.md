@@ -67,7 +67,7 @@ Cloud runs are wired in through the PAT (server-side only, `QODER_PAT` in `.env`
 | Session list | `GET /api/dashboard` → `cloud.sessions`, from `/api/v1/forward/sessions` (falls back to `/api/v1/cloud/sessions`) |
 | Decision log | `npm run sync` (or `GET /api/sync`) pulls `agent.message` text from the newest Forward sessions, extracts the JSON decision lines, and appends them to `data/decisions.jsonl` |
 
-Sync is idempotent (dedupe on `ts|symbol|side|status|qty`), maps the cloud `actor` field to the dashboard's `agent`, and tags entries `cloud` plus the session title. Safe to re-run after every scheduled run.
+Sync is idempotent (dedupe on `ts|symbol|side|status|qty`), maps the cloud `actor` field to the dashboard's `agent`, and tags entries `cloud` plus the session title. Evaluation sessions are skipped (title starting `eval`, or session metadata containing `eval`), so eval runs never enter `data/decisions.jsonl`. Safe to re-run after every scheduled run.
 
 Telegram is push-only (`scripts/telegram-notify.mjs`, `npm run notify`):
 

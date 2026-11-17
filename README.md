@@ -87,7 +87,7 @@ One line per decision, including rejections:
 {"ts":"2026-11-17T14:40:00Z","symbol":"US.AAPL","side":"BUY","qty":10,"price":180.5,"status":"approved","score":72,"reason":"earnings beat, constructive flow","risk":"pass: 8% of NAV, spread 0.02%","actor":"risk-auditor"}
 ```
 
-`status` is one of `proposed | approved | rejected | executed | cancelled | skipped`. The dashboard filters and counts by status. `npm run sync` de-duplicates on `ts|symbol|side|status|qty` and tags cloud entries with `cloud` plus the session title.
+`status` is one of `proposed | approved | rejected | executed | cancelled | skipped`. The dashboard filters and counts by status. `npm run sync` de-duplicates on `ts|symbol|side|status|qty`, tags cloud entries with `cloud` plus the session title, and skips evaluation sessions (title starting `eval` or metadata carrying `eval`) so test runs never reach the dashboard log.
 
 ## Telegram notifications
 

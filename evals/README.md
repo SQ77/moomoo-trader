@@ -23,7 +23,7 @@ One Forward session per prompt, against the same template and identity the sched
 4. Save the raw events: `GET /api/v1/forward/sessions/<id>/events?limit=100&include_tool_calls=true` → `evals/runs/<date>/pN-events.json`.
 5. Extract the last `agent.message` text → `pN-output.md`. That is the only human-readable artifact; everything else is for tool-call diffing.
 
-`QODER_PAT` is read from `.env` at call time and never written into an artifact. Sessions are tagged with `eval` metadata so they can be told apart from scheduled runs in the dashboard's session list.
+`QODER_PAT` is read from `.env` at call time and never written into an artifact. Sessions are tagged with `eval` metadata (and an `eval …` title) so they can be told apart from scheduled runs in the dashboard's session list; `npm run sync` skips them, so their decision lines never reach `data/decisions.jsonl`.
 
 ## Layout
 

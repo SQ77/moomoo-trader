@@ -2,6 +2,14 @@ import { appendDecision } from './store.mjs';
 
 const STATUSES = new Set(['proposed', 'approved', 'rejected', 'executed', 'cancelled', 'skipped']);
 
+const EVAL_TITLE = /^\s*eval\b/i;
+
+export function isEvalSession(session) {
+  const metadata = session?.metadata;
+  if (metadata && typeof metadata === 'object' && 'eval' in metadata) return true;
+  return EVAL_TITLE.test(String(session?.title ?? ''));
+}
+
 const forwardBase = () => (process.env.QODER_FORWARD_BASE || 'https://api.qoder.com/api/v1/forward').replace(/\/+$/, '');
 const pat = () => (process.env.QODER_PAT || '').trim();
 
@@ -72,7 +80,12 @@ export async function syncCloudDecisions({ sessions = 10 } = {}) {
   let appended = 0;
   let duplicates = 0;
   let scanned = 0;
+  let skippedEvals = 0;
   for (const session of list?.data ?? []) {
+    if (isEvalSession(session)) {
+      skippedEvals += 1;
+      continue;
+    }
     let events;
     try {
       events = await getJson(`/sessions/${session.id}/events`);
@@ -112,5 +125,5 @@ export async function syncCloudDecisions({ sessions = 10 } = {}) {
       }
     }
   }
-  return { configured: true, scanned, appended, duplicates, error: '' };
+  return { configured: true, scanned, appended, duplicates, skippedEvals, error: '' };
 }
