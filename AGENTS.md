@@ -6,16 +6,17 @@ Updates replace the active cloud configuration, so this file is the source of re
 ## Cloud configuration
 
 <!--
-Retrieved at (UTC): 2026-11-17T11:55:16Z
-Agent ID: tmpl_fb5363b4153e15ff356ee5f7
-Cloud version: not returned by QCA (updated_at 2026-11-17T19:55:16+08:00)
-Local revision: r4
-Change summary: competition guardrails from the kickoff decks — market-calendar gate, eligible universe ($1 / $500M), >=3 distinct tickers, 200 orders/day, 100-position cap, financing and margin rules.
+Retrieved at (UTC): 2026-11-17T13:41:04Z
+Agent ID: agent_00vob6ngngdmop6so9vt
+Cloud version: 3
+Local revision: r5
+Change summary: verification only — agent ID and QCA version recorded; no config change since r4 (last updated 2026-11-17T11:55:16Z).
 -->
 
 | Field | Value |
 | --- | --- |
 | Template | `tmpl_fb5363b4153e15ff356ee5f7` — "Moomoo Paper Trader" |
+| Agent | `agent_00vob6ngngdmop6so9vt` — version 3 (QCA, retrieved 2026-11-17T13:41:04Z) |
 | Account | `5830038` — "Moomoo x Qoder AI Paper Trading Agent Challenge" (the only account that may be traded) |
 | Model | `auto` |
 | Environment | `env_00vo6qo4a2r5tyzcc67y` (Default, cloud, limited networking) |
@@ -143,3 +144,4 @@ Change summary: <brief description>
 | r2 | 2026-11-17 | Weekday 09:35 ET schedule `sched_7a7b3cf4b7d33a4049d6df33` created; first run verified as scheduled. |
 | r3 | 2026-11-17 | Switched the agent to the competition account 5830038; 3971735 and all other accounts are off-limits. Template `system` and schedule event updated. |
 | r4 | 2026-11-17 | Competition guardrails from the kickoff decks: calendar gate (incl. 2026-11-26 closed, 11-27 half day), eligible universe ($1 / $500M), ≥3 distinct tickers, 200 executed orders/day, 100-position cap, financing and margin rules, options-before-expiry rule; audit (a) now targets 35–38%. Template `system` + description updated (updated_at 2026-11-17T19:55:16+08:00); schedule run instruction rewritten to match (updated_at 2026-11-17T11:57:01Z); 5th evaluation prompt added. |
+| r5 | 2026-11-17 | Documentation only: git baseline (`7796ab4`), retrieve → change → re-retrieve procedure, real agent ID and cloud version 3 recorded (was `tmpl_…` / unknown), README added. No cloud config change; live version still 3 (updated_at 2026-11-17T11:55:16Z). |
