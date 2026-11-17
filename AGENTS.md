@@ -52,6 +52,7 @@ Not bound on purpose: `moomoo-trading` (live), `moomoo-crypto`, `moomoo-grid-str
 | Identity | `idn_85280ef091e4877c68c842af` |
 | Execution | `new_session`, 1 concurrent run, 1 attempt, 15 min timeout |
 | First run | 2026-11-17T14:35:00Z |
+| First run result | `sess_00vrzwjwuz4lcff7omg5` — finished 14:37Z, 3.74 credits, no timeout. Filled limits: XOM 74 @ 168.65, KO 126 @ 99.265, LLY 8 @ 1430.04; gross 36.4%, 3 tickers, cash 63.6%, no open orders. |
 | Run instruction | v3 (r4 rule set) — calendar gate, eligible universe, ≥3 tickers, 200 orders/day, 100 positions, financing notes |
 
 Each run is self-contained: snapshot → calendar gate → research (≤3 candidates) → adversarial risk audit → limit-order execution on the paper account → JSON decision lines → <300-word report.

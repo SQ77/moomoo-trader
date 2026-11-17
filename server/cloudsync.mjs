@@ -67,6 +67,21 @@ export function extractDecisions(text) {
   return found;
 }
 
+async function sessionMessages(id) {
+  const messages = [];
+  let after = null;
+  for (let page = 0; page < 20; page += 1) {
+    const body = await getJson(`/sessions/${id}/events?limit=100${after ? `&after_id=${after}` : ''}`);
+    for (const event of body?.data ?? []) {
+      if (event?.type !== 'agent.message') continue;
+      messages.push(Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : '');
+    }
+    if (!body?.has_more || !body?.last_id) break;
+    after = body.last_id;
+  }
+  return messages.join('\n');
+}
+
 export async function syncCloudDecisions({ sessions = 10 } = {}) {
   if (!pat()) return { configured: false, scanned: 0, appended: 0, duplicates: 0, error: '' };
 
@@ -86,17 +101,13 @@ export async function syncCloudDecisions({ sessions = 10 } = {}) {
       skippedEvals += 1;
       continue;
     }
-    let events;
+    let messages;
     try {
-      events = await getJson(`/sessions/${session.id}/events`);
+      messages = await sessionMessages(session.id);
     } catch {
       continue;
     }
     scanned += 1;
-    const messages = (events?.data ?? [])
-      .filter((event) => event?.type === 'agent.message')
-      .map((event) => (Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : ''))
-      .join('\n');
     for (const decision of extractDecisions(messages)) {
       const status = String(decision.status).toLowerCase();
       try {
