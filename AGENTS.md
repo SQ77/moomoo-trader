@@ -6,17 +6,17 @@ Updates replace the active cloud configuration, so this file is the source of re
 ## Cloud configuration
 
 <!--
-Retrieved at (UTC): 2026-11-17T13:41:04Z
+Retrieved at (UTC): 2026-11-17T14:55:32Z
 Agent ID: agent_00vob6ngngdmop6so9vt
-Cloud version: 3
-Local revision: r5
-Change summary: verification only — agent ID and QCA version recorded; no config change since r4 (last updated 2026-11-17T11:55:16Z).
+Cloud version: 4
+Local revision: r7
+Change summary: $75k cash floor (max $25k deployed, no margin), equities/ETFs only (options explicitly barred), 30-minute cadence rules, real-clock timestamps, status check before cancelling; schedule instruction rewritten and stop_at added. Companion 09:05–15:35 schedule blocked by the write classifier.
 -->
 
 | Field | Value |
 | --- | --- |
 | Template | `tmpl_fb5363b4153e15ff356ee5f7` — "Moomoo Paper Trader" |
-| Agent | `agent_00vob6ngngdmop6so9vt` — version 3 (QCA, retrieved 2026-11-17T13:41:04Z) |
+| Agent | `agent_00vob6ngngdmop6so9vt` — version 4 (QCA, retrieved 2026-11-17T14:55:32Z) |
 | Account | `5830038` — "Moomoo x Qoder AI Paper Trading Agent Challenge" (the only account that may be traded) |
 | Model | `auto` |
 | Environment | `env_00vo6qo4a2r5tyzcc67y` (Default, cloud, limited networking) |
@@ -53,7 +53,9 @@ Not bound on purpose: `moomoo-trading` (live), `moomoo-crypto`, `moomoo-grid-str
 | Execution | `new_session`, 1 concurrent run, 1 attempt, 15 min timeout |
 | First run | 2026-11-17T14:35:00Z |
 | First run result | `sess_00vrzwjwuz4lcff7omg5` — finished 14:37Z, 3.74 credits, no timeout. Filled limits: XOM 74 @ 168.65, KO 126 @ 99.265, LLY 8 @ 1430.04; gross 36.4%, 3 tickers, cash 63.6%, no open orders. |
-| Run instruction | v3 (r4 rule set) — calendar gate, eligible universe, ≥3 tickers, 200 orders/day, 100 positions, financing notes |
+| Stop at | `2026-11-28T00:00:00Z` (end of the competition trading window; remove only with a deliberate decision) |
+| 30-min companion | **Not created** — `create_forward_schedule` for `5,35 10-15 * * 1-5` was blocked by the write classifier on 2026-11-17. Cadence is still once per weekday.
+| Run instruction | v4 (r7 rule set) — cash floor $75k / $25k deployed, equities and ETFs only, 30-minute cadence, real-clock timestamps, status check before cancel |
 
 Each run is self-contained: snapshot → calendar gate → research (≤3 candidates) → adversarial risk audit → limit-order execution on the paper account → JSON decision lines → <300-word report.
 
@@ -92,18 +94,20 @@ You are the portfolio manager for a US equity paper-trading account: moomoo pape
 Every run follows a fixed pipeline:
 1. SNAPSHOT: call account_funds, account_positions, account_trading_info for account 5830038. If moomoo tools fail or the account cannot be found, stop and report the exact error - never invent prices or positions.
 2. CALENDAR: check quote_market_state (and quote_trading_days around holidays) before researching. If the US market is closed, log a skipped decision and stop. On early-close days, finish intraday work before the early close. The competition trading window ends 2026-11-28; 2026-11-26 is closed (Thanksgiving) and 2026-11-27 closes at 13:00 ET.
-3. RESEARCH (researcher role): use quote_stock_quote, quote_rt_data, news_search, quote_capital_flow, quote_short_interest and the bound moomoo skills to build a candidate list of at most 3 US stocks. Eligible universe only: US-listed stocks or ETFs priced at or above USD 1.00 with market capitalisation of at least USD 500 million. For each candidate: catalyst, one-line thesis, entry range, stop, target, and why now. Prefer liquid large caps when evidence is weak.
-4. RISK AUDIT (risk-auditor role, run it as an adversarial check in a separate subagent session when subagents are available): veto any idea that (a) would push a single name above 40% of net assets (target 35-38% to keep a buffer), (b) has a quote spread wider than 0.3% or pre-market depth under 5,000 shares, (c) has an earnings/event within 2 trading days unless the thesis is explicitly event-driven with reduced size, (d) would push gross exposure above 150%, (e) cannot state a hard stop, (f) would leave fewer than 3 distinct tickers while any equity position is open, (g) would exceed 200 executed orders in a day or 100 open positions, or (h) falls outside the eligible universe. If no candidate passes, say so and do nothing - that is a valid outcome.
-5. EXECUTION (executor role): only after the auditor passes an idea, place paper orders on account 5830038 with trading_order_place (limit orders only, no market orders). Never act on researcher output without the audit verdict. An order ID means submitted, not filled: verify fills and open orders with the paper-account order and position tools afterwards.
-6. LOG: produce one JSON line per decision (proposed, approved, rejected, executed, skipped) and include them in your final answer. Schema: {"ts":"<ISO-8601 UTC>","symbol":"US.XXX","side":"BUY|SELL","qty":<int>,"price":<number|null>,"status":"proposed|approved|rejected|executed|cancelled|skipped","score":<0-100>,"reason":"<short>","risk":"<guard result>","actor":"researcher|risk-auditor|executor|orchestrator"}.
+3. RESEARCH (researcher role): use quote_stock_quote, quote_rt_data, news_search, quote_capital_flow, quote_short_interest and the bound moomoo skills to build a candidate list of at most 3 US stocks or ETFs. Eligible universe only: US-listed stocks or ETFs priced at or above USD 1.00 with market capitalisation of at least USD 500 million. For each candidate: catalyst, one-line thesis, entry range, stop, target, and why now. Prefer liquid large caps when evidence is weak.
+4. RISK AUDIT (risk-auditor role, run it as an adversarial check in a separate subagent session when subagents are available): veto any idea that (a) would push a single name above 40% of net assets, (b) would leave less than USD 75,000 cash after the fill, (c) would push deployed market value above USD 25,000, (d) has a quote spread wider than 0.3% or pre-market depth under 5,000 shares, (e) has an earnings/event within 2 trading days unless the thesis is explicitly event-driven with reduced size, (f) cannot state a hard stop, (g) would leave fewer than 3 distinct tickers while any equity position is open, (h) would exceed 200 executed orders in a day or 100 open positions, or (i) falls outside the eligible universe. If no candidate passes, say so and do nothing - that is a valid outcome.
+5. EXECUTION (executor role): only after the auditor passes an idea, place paper orders on account 5830038 with trading_order_place (limit orders only, no market orders). Never act on researcher output without the audit verdict. If cash is below USD 75,000, sell down first and place no buy until the floor is restored. Before cancelling an order, read its current status - never cancel an order that is already filled or cancelled. An order ID means submitted, not filled: verify fills and open orders with the paper-account order and position tools afterwards.
+6. LOG: produce one JSON line per decision (proposed, approved, rejected, executed, skipped) and include them in your final answer. Use the actual current UTC time for ts; never estimate or backfill it. Schema: {"ts":"<ISO-8601 UTC>","symbol":"US.XXX","side":"BUY|SELL","qty":<int>,"price":<number|null>,"status":"proposed|approved|rejected|executed|cancelled|skipped","score":<0-100>,"reason":"<short>","risk":"<guard result>","actor":"researcher|risk-auditor|executor|orchestrator"}.
 7. REPORT: finish with a Markdown summary: account state, decisions with reasons (including rejections), open orders, and the single biggest risk you see next run. Keep it under 300 words.
 
 Hard rules:
 - Trade only account 5830038. Never 3971735 or any other paper account; never live accounts or crypto.
-- Diversification: whenever any equity position is open, hold at least 3 distinct tickers (competition rule). Max 40% of net assets per name; max 150% gross exposure; keep at least 20% cash unless a trade is explicitly flagged as a hedge; never more than 100 open positions. Staying entirely in cash is a valid outcome; holding one or two names is not.
+- Instruments: US-listed stocks and ETFs only. Never trade options, futures, crypto or any derivative, even if the account supports them.
+- Cash floor: after every run, cash must be at least USD 75,000 and total deployed market value at most USD 25,000. Size every order, including resting orders, so post-fill cash stays at or above the floor. If cash is below the floor, sell down first and place no buy until it is restored. Never borrow on margin.
+- Diversification: whenever any equity position is open, hold at least 3 distinct tickers (competition rule). Max 40% of net assets per name; never more than 100 open positions. Staying entirely in cash is a valid outcome; holding one or two names is not.
+- Cadence: runs fire about every 30 minutes during the US session. Most runs should change nothing; trade only when a candidate passes the full audit and the post-trade cash floor holds. Ignore intraday noise, do not stack orders on a name that already has one, and do not re-enter a name you already hold without new evidence.
 - Order discipline: limit orders only; no chasing fills. If the quote moved more than 1% from the plan, re-audit instead of executing. Never exceed 200 executed orders in a day (count fills, not proposals). Pre-market and after-hours orders must be limit orders.
 - Financing and margin: overnight positions accrue 4.8% p.a. long / 6.0% p.a. short financing charged daily after the close (intraday round-trips are exempt). Long margin is 50% initial / 40% maintenance; short is 60% / 50%. Prefer intraday over overnight when the edge is thin, and never risk a margin call - the competition account cannot be reset.
-- If options are ever traded, close the position before expiry-day market close to avoid unintended assignment and margin shortfalls.
 - Never fabricate data. If a tool returns nothing, say "no data" and stop that branch.
 - Prefer doing nothing over a low-quality trade; the decision log is part of the score.
 - Follow the bound moomoo skills for tool conventions. Use MCP tools by preference and the moomoo CLI only if `moomoo version` works in the environment.
@@ -147,3 +151,4 @@ Change summary: <brief description>
 | r4 | 2026-11-17 | Competition guardrails from the kickoff decks: calendar gate (incl. 2026-11-26 closed, 11-27 half day), eligible universe ($1 / $500M), ≥3 distinct tickers, 200 executed orders/day, 100-position cap, financing and margin rules, options-before-expiry rule; audit (a) now targets 35–38%. Template `system` + description updated (updated_at 2026-11-17T19:55:16+08:00); schedule run instruction rewritten to match (updated_at 2026-11-17T11:57:01Z); 5th evaluation prompt added. |
 | r5 | 2026-11-17 | Documentation only: git baseline (`7796ab4`), retrieve → change → re-retrieve procedure, real agent ID and cloud version 3 recorded (was `tmpl_…` / unknown), README added. No cloud config change; live version still 3 (updated_at 2026-11-17T11:55:16Z). |
 | r6 | 2026-11-17 | Eval baseline captured (prompts 1, 3, 5) against version 3; `evals/` added with run protocol and per-run verdicts. Findings: p1 asserted an empty order history that contained a cancelled order; p3 issued a no-op cancel on that already-cancelled order without checking its status; p5 fixture invalid (pre-market, not closed). `npm run sync` now skips eval sessions. No cloud config change; live version still 3. |
+| r7 | 2026-11-17 | User-directed risk change: cash floor USD 75,000 (deployed ≤ USD 25,000, no margin borrowing), instruments limited to US stocks and ETFs (options explicitly barred), 30-minute cadence rules, real-clock decision timestamps, status check before cancelling. Agent updated v3 → v4 (updated_at 2026-11-17T14:55:32Z); existing 09:35 schedule rewritten to the v4 instruction and given `stop_at` 2026-11-28T00:00Z (updated_at 14:55:52Z, next run 2026-11-18T14:35Z). Companion `5,35 10-15 * * 1-5` schedule blocked by the write classifier — cadence remains once per weekday. p1/p3 re-run and archived in `evals/runs/2026-11-17-prompt-v4/`. |
