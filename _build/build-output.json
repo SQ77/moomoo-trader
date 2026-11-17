@@ -1,0 +1,65 @@
+[
+  {
+    "name": "moomoo-crypto",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-crypto.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-quote",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-quote.zip",
+    "injected": [
+      "references\\websocket-quote-push.md"
+    ]
+  },
+  {
+    "name": "moomoo-sim-trading",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-sim-trading.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-trading",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-trading.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-comment-sentiment",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-comment-sentiment.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-news-search",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-news-search.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-stock-digest",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-stock-digest.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-grid-strategy",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-grid-strategy.zip",
+    "injected": []
+  },
+  {
+    "name": "moomoo-unusual-capital-flows",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-capital-flows.zip",
+    "injected": [
+      "references\\cli-runtime.md"
+    ]
+  },
+  {
+    "name": "moomoo-unusual-derivatives-activity",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-derivatives-activity.zip",
+    "injected": [
+      "references\\cli-runtime.md"
+    ]
+  },
+  {
+    "name": "moomoo-unusual-technical-signal-alerts",
+    "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-technical-signal-alerts.zip",
+    "injected": [
+      "references\\cli-runtime.md"
+    ]
+  }
+]

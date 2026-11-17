@@ -1,0 +1,116 @@
+import { appendDecision } from './store.mjs';
+
+const STATUSES = new Set(['proposed', 'approved', 'rejected', 'executed', 'cancelled', 'skipped']);
+
+const forwardBase = () => (process.env.QODER_FORWARD_BASE || 'https://api.qoder.com/api/v1/forward').replace(/\/+$/, '');
+const pat = () => (process.env.QODER_PAT || '').trim();
+
+export async function forwardGet(pathname) {
+  const res = await fetch(`${forwardBase()}${pathname}`, {
+    headers: { Authorization: `Bearer ${pat()}`, Accept: 'application/json' },
+    signal: AbortSignal.timeout(15000),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status} ${pathname}`);
+  return res.json();
+}
+
+const getJson = (pathname) => forwardGet(pathname);
+
+export async function listForwardSessions(limit = 12) {
+  if (!pat()) return { configured: false, sessions: [], error: '' };
+  try {
+    const body = await getJson(`/sessions?limit=${encodeURIComponent(limit)}`);
+    const sessions = (body?.data ?? []).slice(0, limit).map((session) => ({
+      id: String(session.id ?? ''),
+      title: String(session.title ?? 'Untitled run'),
+      status: String(session.status ?? ''),
+      template: String(session.template?.name ?? ''),
+      credits: session.usage?.total_credits ?? null,
+      createdAt: session.created_at ?? null,
+      updatedAt: session.updated_at ?? null,
+    }));
+    return { configured: true, sessions, error: '' };
+  } catch (err) {
+    return { configured: true, sessions: [], error: String(err.message || err).slice(0, 200) };
+  }
+}
+
+export function extractDecisions(text) {
+  const found = [];
+  for (const raw of String(text ?? '').split(/\r?\n/)) {
+    const line = raw
+      .trim()
+      .replace(/^[-*]\s+/, '')
+      .replace(/^```(?:json)?/i, '')
+      .replace(/```$/, '')
+      .trim();
+    if (!line.startsWith('{') || !line.endsWith('}')) continue;
+    let parsed;
+    try {
+      parsed = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    if (!parsed || typeof parsed !== 'object') continue;
+    if (!STATUSES.has(String(parsed.status ?? '').toLowerCase())) continue;
+    if (!parsed.symbol && !parsed.side) continue;
+    found.push(parsed);
+  }
+  return found;
+}
+
+export async function syncCloudDecisions({ sessions = 10 } = {}) {
+  if (!pat()) return { configured: false, scanned: 0, appended: 0, duplicates: 0, error: '' };
+
+  let list;
+  try {
+    list = await getJson(`/sessions?limit=${encodeURIComponent(sessions)}`);
+  } catch (err) {
+    return { configured: true, scanned: 0, appended: 0, duplicates: 0, error: String(err.message || err) };
+  }
+
+  let appended = 0;
+  let duplicates = 0;
+  let scanned = 0;
+  for (const session of list?.data ?? []) {
+    let events;
+    try {
+      events = await getJson(`/sessions/${session.id}/events`);
+    } catch {
+      continue;
+    }
+    scanned += 1;
+    const messages = (events?.data ?? [])
+      .filter((event) => event?.type === 'agent.message')
+      .map((event) => (Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : ''))
+      .join('\n');
+    for (const decision of extractDecisions(messages)) {
+      const status = String(decision.status).toLowerCase();
+      try {
+        const saved = appendDecision(
+          {
+            ts: decision.ts,
+            agent: decision.actor || 'cloud-agent',
+            action: status,
+            symbol: decision.symbol,
+            side: decision.side,
+            qty: decision.qty,
+            price: decision.price,
+            status,
+            reason: decision.reason,
+            risk: decision.risk,
+            score: decision.score,
+            run_id: session.id,
+            tags: ['cloud', session.title].filter(Boolean),
+          },
+          { dedupe: true },
+        );
+        if (saved) appended += 1;
+        else duplicates += 1;
+      } catch {
+        duplicates += 1;
+      }
+    }
+  }
+  return { configured: true, scanned, appended, duplicates, error: '' };
+}

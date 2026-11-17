@@ -1,0 +1,17 @@
+{
+  "name": "moomoo-agent-dashboard",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node server/index.mjs",
+    "dev": "node --watch server/index.mjs",
+    "collect": "node scripts/collect.mjs",
+    "decision": "node scripts/append-decision.mjs",
+    "sync": "node scripts/sync-decisions.mjs",
+    "notify": "node scripts/telegram-notify.mjs"
+  }
+}

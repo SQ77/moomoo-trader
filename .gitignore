@@ -1,0 +1,7 @@
+node_modules/
+.env
+data/snapshots.jsonl
+data/telegram-state.json
+_build/src/
+*.log
+.DS_Store

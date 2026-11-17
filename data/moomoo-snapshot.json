@@ -1,0 +1,22 @@
+{
+  "source": "mcp",
+  "fetchedAt": "2026-11-17T11:44:02.000Z",
+  "account": {
+    "id": "5830038",
+    "market": "US",
+    "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
+  },
+  "funds": {
+    "totalAsset": 100000,
+    "cash": 100000,
+    "buyingPower": 200000,
+    "marketValue": 0,
+    "longValue": 0,
+    "shortValue": 0,
+    "unrealizedPnl": null,
+    "realizedPnl": null
+  },
+  "positions": [],
+  "orders": [],
+  "savedAt": "2026-11-17T11:44:02.000Z"
+}

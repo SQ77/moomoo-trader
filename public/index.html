@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>moomoo agent desk</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"></span>
+      <div>
+        <div class="title">moomoo agent desk</div>
+        <div class="sub" id="account-label">connecting…</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="source-badge">—</span>
+      <span class="updated" id="updated">—</span>
+      <button class="btn" id="refresh" type="button">Refresh</button>
+    </div>
+  </header>
+
+  <div id="banner" class="banner hidden" role="status"></div>
+
+  <main>
+    <section class="kpis" id="kpis" aria-label="Key metrics"></section>
+
+    <section class="grid charts">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Equity</h2>
+          <span class="hint" id="equity-meta"></span>
+        </div>
+        <div class="chart" id="equity-chart"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Drawdown</h2>
+          <span class="hint" id="dd-meta"></span>
+        </div>
+        <div class="chart" id="dd-chart"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Positions</h2>
+        <span class="hint" id="positions-meta"></span>
+      </div>
+      <div id="positions" class="table-wrap"></div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Open orders</h2>
+          <span class="hint" id="orders-meta"></span>
+        </div>
+        <div id="orders" class="table-wrap"></div>
+      </article>
+      <article class="panel">
+        <div class="panel-head">
+          <h2>Agent sessions</h2>
+          <span class="hint">Cloud Agents</span>
+        </div>
+        <div id="cloud"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head decisions-head">
+        <h2>Decision log</h2>
+        <div class="chips" id="decision-filters"></div>
+      </div>
+      <div id="decisions"></div>
+    </section>
+  </main>
+
+  <footer class="foot" id="foot"></footer>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
