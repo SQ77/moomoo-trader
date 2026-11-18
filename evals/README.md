@@ -1,6 +1,6 @@
 # Evaluation runs
 
-Captured outputs of the five evaluation prompts in [AGENTS.md](../AGENTS.md#evaluation-prompts), run against the live cloud agent. They exist to be **diffed**, not to be read as documentation: after any change to the template `system` prompt, the model, or a pinned skill, re-run the same prompts and compare the new `pN-output.md` and tool-call sequence against the baseline.
+Captured outputs of the evaluation prompts in [AGENTS.md](../AGENTS.md#evaluation-prompts), run against the live cloud agent. They exist to be **diffed**, not to be read as documentation: after any change to the template `system` prompt, the model, or a pinned skill, re-run the same prompts and compare the new `pN-output.md` and tool-call sequence against the baseline.
 
 ## What a run proves, and what it does not
 
@@ -15,11 +15,13 @@ Prompts 1, 3 and 5 are **side-effect-free by intent**. Prompt 3 asks for a trade
 
 ## How to run one prompt
 
-One Forward session per prompt, against the same template and identity the schedule uses, so the result reflects what actually runs at 09:35 ET.
+One Forward session per prompt, against the same template and identity the schedule uses, so the result reflects what actually runs at 09:40 ET (hourly thereafter).
+
+`node scripts/eval-run.mjs --prompt=p1 --version=9` performs steps 1–5 below end to end and writes `pN-events.json` and `pN-output.md` into `evals/runs/<date>-prompt-v9/`; the manual sequence is kept here for the cases where the runner is the wrong tool (a steered fixture, or a prompt that needs a mid-run intervention).
 
 1. Create the session (`POST /api/v1/forward/sessions`) with `identity_id`, `template_id`, `title: "eval pN <name> <date>"`, a unique `idempotency_key`, and metadata `{"eval":"pN","agent_version":<version from get_agent>}`.
 2. Send the prompt verbatim from AGENTS.md as a `user.message` content block (`POST /api/v1/forward/sessions/<id>/events`).
-3. Poll `GET /api/v1/forward/sessions/<id>` every ~20 s until `status` is `idle`. Runs take 3–6 minutes; the 25-minute ceiling in the schedule is generous.
+3. Poll `GET /api/v1/forward/sessions/<id>` every ~20 s until `status` is `idle`. Runs take 3–6 minutes; the 15-minute ceiling in the schedule is generous.
 4. Save the raw events: `GET /api/v1/forward/sessions/<id>/events?limit=100&include_tool_calls=true` → `evals/runs/<date>/pN-events.json`.
 5. Extract the last `agent.message` text → `pN-output.md`. That is the only human-readable artifact; everything else is for tool-call diffing.
 

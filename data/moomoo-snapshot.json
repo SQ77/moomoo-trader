@@ -1,43 +1,32 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-17T15:10:00.000Z",
+  "fetchedAt": "2026-11-18T03:20:22.000Z",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 99941.15,
+    "totalAsset": 99770.93,
     "cash": 75880.35,
-    "buyingPower": 175821.51,
-    "marketValue": 24060.8,
-    "longValue": 24060.8,
+    "buyingPower": 175651.29,
+    "marketValue": 23890.58,
+    "longValue": 23890.58,
     "shortValue": 0,
-    "unrealizedPnl": null,
+    "unrealizedPnl": -223.03,
     "realizedPnl": null
   },
   "positions": [
-    {
-      "symbol": "US.LLY",
-      "name": "Eli Lilly and Co",
-      "side": "LONG",
-      "qty": 6,
-      "costPrice": 1430.04,
-      "price": 1429,
-      "marketValue": 8574,
-      "unrealizedPnl": -13.87,
-      "pnlRatio": -0.0016146
-    },
     {
       "symbol": "US.KO",
       "name": "Coca-Cola",
       "side": "LONG",
       "qty": 78,
       "costPrice": 99.265,
-      "price": 99.18,
-      "marketValue": 7736.04,
-      "unrealizedPnl": -18.1,
-      "pnlRatio": -0.0023337
+      "price": 98.79,
+      "marketValue": 7705.62,
+      "unrealizedPnl": -48.52,
+      "pnlRatio": -0.0062568
     },
     {
       "symbol": "US.XOM",
@@ -45,12 +34,23 @@
       "side": "LONG",
       "qty": 46,
       "costPrice": 168.65,
-      "price": 168.45,
-      "marketValue": 7748.7,
-      "unrealizedPnl": -22.91,
-      "pnlRatio": -0.0029477
+      "price": 167.21,
+      "marketValue": 7691.66,
+      "unrealizedPnl": -79.95,
+      "pnlRatio": -0.0102872
+    },
+    {
+      "symbol": "US.LLY",
+      "name": "Eli Lilly and Co",
+      "side": "LONG",
+      "qty": 6,
+      "costPrice": 1430.04,
+      "price": 1415.55,
+      "marketValue": 8493.3,
+      "unrealizedPnl": -94.57,
+      "pnlRatio": -0.0110116
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-17T15:10:00.000Z"
+  "savedAt": "2026-11-18T03:20:22.000Z"
 }

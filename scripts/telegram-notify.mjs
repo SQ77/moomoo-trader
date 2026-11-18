@@ -4,7 +4,7 @@ import { loadEnv } from '../server/env.mjs';
 
 loadEnv(resolve(import.meta.dirname, '..', '.env'));
 
-const { forwardGet, readSessionMessages, extractDecisions } = await import('../server/cloudsync.mjs');
+const { forwardGet, readSessionMessages, extractDecisions, isEvalSession } = await import('../server/cloudsync.mjs');
 const { dataDir, dataFile } = await import('../server/paths.mjs');
 const { renderMarkdown, formatEt, formatDuration, escapeHtml } = await import('../server/telegram-format.mjs');
 
@@ -42,6 +42,10 @@ function writeState(state) {
 
 const FINISHED = new Set(['idle', 'completed', 'failed', 'error']);
 const COMPLETE_EVENT = new Set(['session.status_idle', 'session.thread_status_idle', 'session.status_completed']);
+
+// Eval and maintenance sessions are not runs; they never belong in the channel.
+const AUX_TITLE = /^\s*maintenance\b/i;
+const isAux = (session) => isEvalSession(session) || AUX_TITLE.test(String(session?.title ?? ''));
 
 // A run emits short progress notes between tool calls; the report is the last
 // substantial message. Prefer the newest long message, fall back to the longest.
@@ -127,9 +131,9 @@ async function sendTelegram(text, parseMode = 'HTML') {
   }
 }
 
-async function pollOnce({ dryRun = false, seed = false, only = '' } = {}) {
+async function pollOnce({ dryRun = false, seed = false, markAll = false, only = '' } = {}) {
   const list = await forwardGet('/sessions?limit=20');
-  const sessions = (list?.data ?? []).filter((session) => FINISHED.has(String(session.status)));
+  const sessions = (list?.data ?? []).filter((session) => FINISHED.has(String(session.status)) && !isAux(session));
   const state = readState();
   const firstRun = !existsSync(stateFile());
   const targets = only ? sessions.filter((session) => session.id === only) : sessions;
@@ -138,6 +142,14 @@ async function pollOnce({ dryRun = false, seed = false, only = '' } = {}) {
     for (const session of targets) state.notified[session.id] = session.updated_at ?? '';
     writeState(state);
     return { scanned: sessions.length, sent: 0, seeded: targets.length, skipped: 0, deferred: 0 };
+  }
+
+  // Consume the backlog without sending: everything listed now is history, and
+  // only runs that finish after this point should reach the channel.
+  if (markAll && !only) {
+    for (const session of targets) state.notified[session.id] = session.updated_at ?? '';
+    writeState(state);
+    return { scanned: sessions.length, sent: 0, seeded: 0, skipped: 0, deferred: 0, marked: targets.length };
   }
 
   let sent = 0;
@@ -198,6 +210,10 @@ async function main() {
     if (!requireCredentials()) return;
     await sendTelegram(`<b>Telegram notifier OK</b>\n${new Date().toISOString()}`);
     console.log('test message sent');
+    return;
+  }
+  if (has('skip-backlog')) {
+    console.log(JSON.stringify(await pollOnce({ markAll: true })));
     return;
   }
   if (has('dry-run')) {

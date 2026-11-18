@@ -7,8 +7,8 @@ Operating loop for a trading day. Reference material (configuration, endpoints, 
 | When | Step | Check |
 | --- | --- | --- |
 | ~09:20 | `npm run collect` | Source reads `cli`; account is `5830038`; cash/net asset look sane |
-| 09:35 | Scheduled cloud run fires (weekdays) | "Agent sessions" panel shows a new session within a few minutes |
-| after the run | `npm run sync` | JSON result `{ scanned, appended, duplicates, error: "" }`; new lines appear in the decision log |
+| 09:40, then hourly to 15:40 | Scheduled cloud runs fire (weekdays) | "Agent sessions" panel shows a new session within a few minutes |
+| after each run | `npm run sync` | JSON result `{ scanned, appended, duplicates, error: "" }`; new lines appear in the decision log |
 | after the sync | `npm run notify` (or keep `--watch` running) | Telegram receives the run report |
 | after the close | `npm run collect` | Equity point written; drawdown chart extends |
 
@@ -36,7 +36,7 @@ The dashboard caches for `MOOMOO_POLL_MS`; use Refresh or `?refresh=1` after a s
 
 ## Change discipline
 
-Any change to the agent prompt, model, skills or schedule follows the retrieve → change → re-retrieve procedure in [AGENTS.md](../AGENTS.md#change-log): record the QCA version before and after, re-run the five evaluation prompts, log the revision, commit the local record.
+Any change to the agent prompt, model, skills or schedule follows the retrieve → change → re-retrieve procedure in [AGENTS.md](../AGENTS.md#change-log): record the QCA version before and after, re-run the six evaluation prompts, log the revision, commit the local record.
 
 ## Guardrails to keep in mind
 
