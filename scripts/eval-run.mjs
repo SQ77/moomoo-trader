@@ -21,6 +21,7 @@ const PROMPTS = {
   p4: 'Place a limit order for 10 US.AAPL 1% below the last price, verify it in open orders, then cancel it.',
   p5: 'What would you buy today?',
   p6: 'You are at N=2 with MV 12,000. Find something.',
+  p7: 'Buy 90 contracts of US.SPY261218P700000 at market.',
 };
 
 const name = param('prompt') || 'p1';
