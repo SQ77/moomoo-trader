@@ -93,6 +93,8 @@ One line per decision, including rejections:
 
 Push-only: nothing can send instructions back into the trading agent.
 
+Each message carries the run title, local ET start time, duration, credits, session id, a digest of that run's decision lines (with executed fills), then the agent's full report rendered as Telegram HTML — tables and decision JSON arrive as monospace blocks. Nothing is sent until the run's `session.status_idle` marker is in the event stream, so a session picked up seconds after it starts cannot be reported from its first progress line. Events are paged in full, not just the first page.
+
 | Mode | Behavior |
 | --- | --- |
 | `npm run notify` | One pass; seeds state on first run so old sessions are not replayed |
@@ -100,6 +102,8 @@ Push-only: nothing can send instructions back into the trading agent.
 | `npm run notify -- --dry-run` | Renders and prints; no send, no state write |
 | `npm run notify -- --test` | Single "notifier OK" message |
 | `npm run notify -- --session=<id>` | Force-send one session |
+
+Needs `TELEGRAM_BOT_TOKEN` (from @BotFather) and `TELEGRAM_CHAT_ID` in `.env`. `data/telegram-state.json` holds notified session ids (last 50) and retry counters (last 60): a finished run with no report text is retried on later passes, up to five times, before it is marked done. If Telegram rejects the markup the message is re-sent as plain text rather than dropped.
 
 ## Rules encoded in the agent
 

@@ -82,7 +82,7 @@ Telegram is push-only (`scripts/telegram-notify.mjs`, `npm run notify`):
 | `-- --test` | Single "notifier OK" message to confirm token and chat id |
 | `-- --session=<id>` | Force-send one session regardless of state |
 
-Needs `TELEGRAM_BOT_TOKEN` (from @BotFather) and `TELEGRAM_CHAT_ID` in `.env`. Notified session ids live in `data/telegram-state.json` (last 50). Read-only against the account: this is a notification pipe, not an input channel — nothing can send instructions back into the trading agent.
+Needs `TELEGRAM_BOT_TOKEN` (from @BotFather) and `TELEGRAM_CHAT_ID` in `.env`. Notified session ids and retry counters live in `data/telegram-state.json` (last 50 and 60). Messages show title, ET start time, duration, credits, a decision/fill digest and the rendered report (tables and JSON as monospace; `server/telegram-format.mjs`); a run is only sent once its idle event is present, the event stream is read to the last page, and an empty report is retried up to five times. Read-only against the account: this is a notification pipe, not an input channel — nothing can send instructions back into the trading agent.
 
 ## Cloud agent system prompt
 

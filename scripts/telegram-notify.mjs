@@ -4,13 +4,14 @@ import { loadEnv } from '../server/env.mjs';
 
 loadEnv(resolve(import.meta.dirname, '..', '.env'));
 
-const { forwardGet } = await import('../server/cloudsync.mjs');
+const { forwardGet, readSessionMessages, extractDecisions } = await import('../server/cloudsync.mjs');
 const { dataDir, dataFile } = await import('../server/paths.mjs');
+const { renderMarkdown, formatEt, formatDuration, escapeHtml } = await import('../server/telegram-format.mjs');
 
 const TOKEN = () => (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const CHAT_ID = () => (process.env.TELEGRAM_CHAT_ID || '').trim();
 const POLL_MS = Math.max(15000, Number(process.env.TELEGRAM_POLL_MS || 60000));
-const CHUNK = 3800;
+const MAX_ATTEMPTS = 5;
 
 const args = process.argv.slice(2);
 const has = (flag) => args.includes(`--${flag}`);
@@ -21,58 +22,110 @@ const stateFile = () => dataFile('telegram-state.json');
 function readState() {
   try {
     const parsed = JSON.parse(readFileSync(stateFile(), 'utf8'));
-    return { notified: parsed?.notified && typeof parsed.notified === 'object' ? parsed.notified : {} };
+    return {
+      notified: parsed?.notified && typeof parsed.notified === 'object' ? parsed.notified : {},
+      attempts: parsed?.attempts && typeof parsed.attempts === 'object' ? parsed.attempts : {},
+    };
   } catch {
-    return { notified: {} };
+    return { notified: {}, attempts: {} };
   }
 }
 
 function writeState(state) {
-  const ids = Object.keys(state.notified).slice(-50);
-  const trimmed = { notified: Object.fromEntries(ids.map((id) => [id, state.notified[id]])) };
+  const pick = (source, keep) => Object.fromEntries(Object.keys(source).slice(-keep).map((id) => [id, source[id]]));
   mkdirSync(dataDir(), { recursive: true });
-  writeFileSync(stateFile(), `${JSON.stringify(trimmed, null, 2)}\n`);
-}
-
-function render(session, body) {
-  const credits = session.usage?.total_credits;
-  const meta = [session.created_at, credits !== undefined ? `${credits} credits` : '', session.id].filter(Boolean).join(' · ');
-  return `${session.title || 'Cloud run'}\n${meta}\n\n${body}`.trim();
-}
-
-function chunks(text) {
-  const out = [];
-  let rest = text;
-  while (rest.length > CHUNK) {
-    const cut = rest.lastIndexOf('\n', CHUNK);
-    const end = cut > CHUNK * 0.5 ? cut : CHUNK;
-    out.push(rest.slice(0, end));
-    rest = rest.slice(end).replace(/^\n/, '');
-  }
-  if (rest) out.push(rest);
-  return out;
-}
-
-async function sendTelegram(text) {
-  const res = await fetch(`https://api.telegram.org/bot${TOKEN()}/sendMessage`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ chat_id: CHAT_ID(), text, disable_web_page_preview: true }),
-    signal: AbortSignal.timeout(15000),
-  });
-  const body = await res.json().catch(() => null);
-  if (!res.ok || !body?.ok) throw new Error(`Telegram HTTP ${res.status}: ${body?.description || 'send failed'}`);
-}
-
-async function finalMessage(sessionId) {
-  const events = await forwardGet(`/sessions/${sessionId}/events`);
-  const messages = (events?.data ?? []).filter((event) => event?.type === 'agent.message');
-  const last = messages.at(-1);
-  if (!last) return '';
-  return Array.isArray(last.content) ? last.content.map((part) => part?.text ?? '').join('\n').trim() : '';
+  writeFileSync(
+    stateFile(),
+    `${JSON.stringify({ notified: pick(state.notified, 50), attempts: pick(state.attempts, 60) }, null, 2)}\n`,
+  );
 }
 
 const FINISHED = new Set(['idle', 'completed', 'failed', 'error']);
+const COMPLETE_EVENT = new Set(['session.status_idle', 'session.thread_status_idle', 'session.status_completed']);
+
+// A run emits short progress notes between tool calls; the report is the last
+// substantial message. Prefer the newest long message, fall back to the longest.
+function pickReport(messages) {
+  if (!messages.length) return '';
+  const last = messages.at(-1);
+  if (last.length >= 300) return last;
+  const substantial = messages.filter((text) => text.length >= 300);
+  if (substantial.length) return substantial.at(-1);
+  return messages.reduce((best, text) => (text.length > best.length ? text : best), '');
+}
+
+const money = (value) => {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return String(value ?? '');
+  return number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+};
+
+function digest(decisions) {
+  const seen = new Set();
+  const lines = [];
+  const fills = [];
+  const statuses = new Map();
+  for (const decision of decisions) {
+    const key = [decision.ts, decision.symbol, decision.side, decision.status, decision.qty].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    const status = String(decision.status || '').toLowerCase();
+    statuses.set(status, (statuses.get(status) || 0) + 1);
+    if (status !== 'executed') continue;
+    const price = decision.price === null || decision.price === undefined ? '' : ` @ ${money(decision.price)}`;
+    fills.push(`${decision.symbol || ''} ${decision.side || ''} ${decision.qty ?? ''}${price}`.replace(/\s+/g, ' ').trim());
+  }
+  if (!statuses.size) return [];
+  const order = ['executed', 'approved', 'rejected', 'cancelled', 'skipped', 'proposed'];
+  const counts = order
+    .filter((status) => statuses.has(status))
+    .map((status) => `${statuses.get(status)} ${status}`)
+    .join(' · ');
+  lines.push(`<b>${escapeHtml(counts)}</b>`);
+  if (fills.length) lines.push(escapeHtml(fills.join('\n')));
+  return lines;
+}
+
+function header(session, decisionLines) {
+  const credits = session.usage?.total_credits ?? session.stats?.credits;
+  const duration = formatDuration(session.stats?.active_seconds);
+  const meta = [formatEt(session.created_at), duration, credits !== undefined ? `${credits} credits` : '', session.id]
+    .filter(Boolean)
+    .join(' · ');
+  return [`<b>${escapeHtml(session.title || 'Cloud run')}</b>`, escapeHtml(meta), '', ...decisionLines].join('\n').trim();
+}
+
+function compose(session, messages) {
+  const report = pickReport(messages);
+  const decisions = extractDecisions(messages.join('\n'));
+  const head = header(session, digest(decisions));
+  const reportChunks = report ? renderMarkdown(report) : [];
+  const chunks = [];
+  if (reportChunks.length && head.length + reportChunks[0].length + 2 <= 3800) {
+    chunks.push(`${head}\n\n${reportChunks[0]}`, ...reportChunks.slice(1));
+  } else {
+    chunks.push(head, ...reportChunks);
+  }
+  return chunks;
+}
+
+async function sendTelegram(text, parseMode = 'HTML') {
+  const res = await fetch(`https://api.telegram.org/bot${TOKEN()}/sendMessage`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ chat_id: CHAT_ID(), text, parse_mode: parseMode, disable_web_page_preview: true }),
+    signal: AbortSignal.timeout(15000),
+  });
+  const body = await res.json().catch(() => null);
+  if (!res.ok || !body?.ok) {
+    const detail = body?.description || 'send failed';
+    // Fall back to plain text rather than drop the run when Telegram rejects the markup.
+    if (String(detail).includes("can't parse entities") && parseMode) {
+      return sendTelegram(text.replace(/<[^>]+>/g, ''), '');
+    }
+    throw new Error(`Telegram HTTP ${res.status}: ${detail}`);
+  }
+}
 
 async function pollOnce({ dryRun = false, seed = false, only = '' } = {}) {
   const list = await forwardGet('/sessions?limit=20');
@@ -84,27 +137,38 @@ async function pollOnce({ dryRun = false, seed = false, only = '' } = {}) {
   if (seed && firstRun && !only) {
     for (const session of targets) state.notified[session.id] = session.updated_at ?? '';
     writeState(state);
-    return { scanned: sessions.length, sent: 0, seeded: targets.length, skipped: 0 };
+    return { scanned: sessions.length, sent: 0, seeded: targets.length, skipped: 0, deferred: 0 };
   }
 
   let sent = 0;
   let skipped = 0;
+  let deferred = 0;
   for (const session of targets) {
     if (!only && state.notified[session.id]) {
       skipped += 1;
       continue;
     }
-    const body = await finalMessage(session.id).catch(() => '');
-    if (!body) {
-      state.notified[session.id] = session.updated_at ?? '';
+    const { messages, lastType } = await readSessionMessages(session.id).catch(() => ({ messages: [], lastType: '' }));
+    // A scheduled session is listed before it starts and its event stream lags the
+    // status flip, so wait for the idle marker before treating a run as complete.
+    if (!only && !COMPLETE_EVENT.has(lastType)) {
+      deferred += 1;
+      continue;
+    }
+    if (!messages.length) {
+      const attempts = Number(state.attempts[session.id] || 0) + 1;
+      state.attempts[session.id] = attempts;
+      if (attempts >= MAX_ATTEMPTS) state.notified[session.id] = session.updated_at ?? '';
+      writeState(state);
       skipped += 1;
       continue;
     }
-    const text = render(session, body);
+    const parts = compose(session, messages);
     if (dryRun) {
-      console.log(`--- would send (${text.length} chars) ---\n${text.slice(0, 2000)}${text.length > 2000 ? '\n…' : ''}`);
+      parts.forEach((part, index) => {
+        console.log(`--- part ${index + 1}/${parts.length} (${part.length} chars) ---\n${part}`);
+      });
     } else {
-      const parts = chunks(text);
       for (const [index, part] of parts.entries()) {
         await sendTelegram(part);
         if (index < parts.length - 1) await new Promise((r) => setTimeout(r, 800));
@@ -112,11 +176,12 @@ async function pollOnce({ dryRun = false, seed = false, only = '' } = {}) {
     }
     if (!dryRun) {
       state.notified[session.id] = session.updated_at ?? '';
+      delete state.attempts[session.id];
       writeState(state);
     }
     sent += 1;
   }
-  return { scanned: sessions.length, sent, seeded: 0, skipped };
+  return { scanned: sessions.length, sent, seeded: 0, skipped, deferred };
 }
 
 function requireCredentials() {
@@ -131,7 +196,7 @@ function requireCredentials() {
 async function main() {
   if (has('test')) {
     if (!requireCredentials()) return;
-    await sendTelegram(`Telegram notifier OK — ${new Date().toISOString()}`);
+    await sendTelegram(`<b>Telegram notifier OK</b>\n${new Date().toISOString()}`);
     console.log('test message sent');
     return;
   }

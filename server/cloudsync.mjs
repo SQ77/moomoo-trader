@@ -67,18 +67,26 @@ export function extractDecisions(text) {
   return found;
 }
 
-async function sessionMessages(id) {
+export async function readSessionMessages(id) {
   const messages = [];
+  let lastType = '';
   let after = null;
   for (let page = 0; page < 20; page += 1) {
     const body = await getJson(`/sessions/${id}/events?limit=100${after ? `&after_id=${after}` : ''}`);
     for (const event of body?.data ?? []) {
+      if (event?.type) lastType = String(event.type);
       if (event?.type !== 'agent.message') continue;
-      messages.push(Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : '');
+      const text = Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : '';
+      if (text.trim()) messages.push(text.trim());
     }
     if (!body?.has_more || !body?.last_id) break;
     after = body.last_id;
   }
+  return { messages, lastType };
+}
+
+async function sessionMessages(id) {
+  const { messages } = await readSessionMessages(id);
   return messages.join('\n');
 }
 
