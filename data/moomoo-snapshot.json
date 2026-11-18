@@ -1,56 +1,56 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-17T14:39:34.927Z",
+  "fetchedAt": "2026-11-17T15:10:00.000Z",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 99946.64,
-    "cash": 63569.22,
-    "buyingPower": 163515.86,
-    "marketValue": 36377.42,
-    "longValue": 36377.42,
+    "totalAsset": 99941.15,
+    "cash": 75880.35,
+    "buyingPower": 175821.51,
+    "marketValue": 24060.8,
+    "longValue": 24060.8,
     "shortValue": 0,
     "unrealizedPnl": null,
     "realizedPnl": null
   },
   "positions": [
     {
+      "symbol": "US.LLY",
+      "name": "Eli Lilly and Co",
+      "side": "LONG",
+      "qty": 6,
+      "costPrice": 1430.04,
+      "price": 1429,
+      "marketValue": 8574,
+      "unrealizedPnl": -13.87,
+      "pnlRatio": -0.0016146
+    },
+    {
       "symbol": "US.KO",
       "name": "Coca-Cola",
       "side": "LONG",
-      "qty": 126,
+      "qty": 78,
       "costPrice": 99.265,
-      "price": 99.185,
-      "marketValue": 12497.31,
-      "unrealizedPnl": -10.08,
-      "pnlRatio": -0.00080592
+      "price": 99.18,
+      "marketValue": 7736.04,
+      "unrealizedPnl": -18.1,
+      "pnlRatio": -0.0023337
     },
     {
       "symbol": "US.XOM",
       "name": "Exxon Mobil",
       "side": "LONG",
-      "qty": 74,
+      "qty": 46,
       "costPrice": 168.65,
-      "price": 168.47,
-      "marketValue": 12466.78,
-      "unrealizedPnl": -13.32,
-      "pnlRatio": -0.0010673
-    },
-    {
-      "symbol": "US.LLY",
-      "name": "Eli Lilly and Co",
-      "side": "LONG",
-      "qty": 8,
-      "costPrice": 1430.04,
-      "price": 1429.31,
-      "marketValue": 11434.48,
-      "unrealizedPnl": -5.84,
-      "pnlRatio": -0.00051048
+      "price": 168.45,
+      "marketValue": 7748.7,
+      "unrealizedPnl": -22.91,
+      "pnlRatio": -0.0029477
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-17T14:39:34.927Z"
+  "savedAt": "2026-11-17T15:10:00.000Z"
 }

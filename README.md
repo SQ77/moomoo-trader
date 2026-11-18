@@ -103,7 +103,7 @@ Push-only: nothing can send instructions back into the trading agent.
 
 ## Rules encoded in the agent
 
-Trade only paper account `5830038`; at least 3 distinct tickers whenever any equity position is open; 40% single-name cap (35–38% target); 150% maximum gross exposure; limit orders only; at most 200 executed orders per day; at most 100 open positions; $1 minimum price and $500M minimum market cap; market-calendar gate; OAuth-bound moomoo MCP. The exact wording and the five evaluation prompts are in [AGENTS.md](AGENTS.md).
+Trade only paper account `5830038`; cash floor $50,000 and deployed market value at most $50,000 after every fill; at least 2 distinct tickers whenever any equity position is open; 40% single-name cap; limit orders only; no new equity buys in the first 30 minutes of the session; at most 200 executed orders per day; at most 100 open positions; $1 minimum price and $500M minimum market cap; market-calendar gate; a printed basket-level pre-trade gate and a veto-only red team before any order; OAuth-bound moomoo MCP. The exact wording and the five evaluation prompts are in [AGENTS.md](AGENTS.md).
 
 ## Repo layout
 
