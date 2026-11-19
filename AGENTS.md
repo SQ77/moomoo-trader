@@ -74,7 +74,9 @@ Unverified and deliberately left open: the moomoo OAuth vault is not a `create_a
 
 ## Dashboard
 
-Local read-only view at `http://127.0.0.1:8787` (`npm start`). Account figures come from `data/moomoo-snapshot.json`, which does not self-update — rewrite it from MCP reads after any trades.
+Local read-only view at `http://127.0.0.1:8787` (`npm start`). Account figures come from the moomoo MCP when a local token is present (`npm run mcp-login`), else the CLI, else `data/moomoo-snapshot.json`; a successful MCP or CLI read rewrites that snapshot, so it is always the last known good fallback. `MOOMOO_MCP=off` skips the MCP branch.
+
+The local login asks for `quote:read` only, per the handbook ("select Market Data; do not select the live trading execution or account-order permissions"). Measured 2026-11-19: that scope is enough for `quote_stock_quote`, `sim_trade_account_list`, `sim_trade_cash_info`, `sim_trade_position_list` and `sim_trade_history_order_list` — every paper read the dashboard needs. `trade:write` is never requested, so this login cannot place an order; trading stays with the cloud agent's vault credential. Tokens live in `data/.moomoo-mcp-tokens.json` (gitignored) and refresh in place.
 
 Cloud runs are wired in through the PAT (server-side only, `QODER_PAT` in `.env`):
 
