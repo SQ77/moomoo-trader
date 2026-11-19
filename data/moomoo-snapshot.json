@@ -1,19 +1,20 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-18T03:20:22.000Z",
+  "fetchedAt": "2026-11-19T01:26:00.000Z",
+  "note": "Live read via sim_trade_cash_info / sim_trade_position_list after the 2026-11-18 close (20:26 ET), so prices are the last/after-hours marks. realizedPnl is null because the API returns null at account level; XOM's closed position row carries -330.29 realized.",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 99770.93,
-    "cash": 75880.35,
-    "buyingPower": 175651.29,
-    "marketValue": 23890.58,
-    "longValue": 23890.58,
+    "totalAsset": 99268.202,
+    "cash": 83320.682,
+    "buyingPower": 182588.884,
+    "marketValue": 15947.52,
+    "longValue": 15947.52,
     "shortValue": 0,
-    "unrealizedPnl": -223.03,
+    "unrealizedPnl": -394.482,
     "realizedPnl": null
   },
   "positions": [
@@ -22,35 +23,24 @@
       "name": "Coca-Cola",
       "side": "LONG",
       "qty": 78,
-      "costPrice": 99.265,
-      "price": 98.79,
-      "marketValue": 7705.62,
-      "unrealizedPnl": -48.52,
-      "pnlRatio": -0.0062568
-    },
-    {
-      "symbol": "US.XOM",
-      "name": "Exxon Mobil",
-      "side": "LONG",
-      "qty": 46,
-      "costPrice": 168.65,
-      "price": 167.21,
-      "marketValue": 7691.66,
-      "unrealizedPnl": -79.95,
-      "pnlRatio": -0.0102872
+      "costPrice": 99.412,
+      "price": 98.09,
+      "marketValue": 7651.02,
+      "unrealizedPnl": -103.116,
+      "pnlRatio": -0.0132982
     },
     {
       "symbol": "US.LLY",
       "name": "Eli Lilly and Co",
       "side": "LONG",
       "qty": 6,
-      "costPrice": 1430.04,
-      "price": 1415.55,
-      "marketValue": 8493.3,
-      "unrealizedPnl": -94.57,
-      "pnlRatio": -0.0110116
+      "costPrice": 1431.311,
+      "price": 1382.75,
+      "marketValue": 8296.5,
+      "unrealizedPnl": -291.366,
+      "pnlRatio": -0.0339276
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-18T03:20:22.000Z"
+  "savedAt": "2026-11-19T01:26:00.000Z"
 }
