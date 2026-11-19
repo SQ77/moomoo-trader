@@ -6,7 +6,7 @@ loadEnv(resolve(import.meta.dirname, '..', '.env'));
 
 const { forwardGet, readSessionMessages, extractDecisions, isEvalSession } = await import('../server/cloudsync.mjs');
 const { dataDir, dataFile } = await import('../server/paths.mjs');
-const { renderMarkdown, formatEt, formatDuration, escapeHtml } = await import('../server/telegram-format.mjs');
+const { formatEt, escapeHtml } = await import('../server/telegram-format.mjs');
 
 const TOKEN = () => (process.env.TELEGRAM_BOT_TOKEN || '').trim();
 const CHAT_ID = () => (process.env.TELEGRAM_CHAT_ID || '').trim();
@@ -47,69 +47,44 @@ const COMPLETE_EVENT = new Set(['session.status_idle', 'session.thread_status_id
 const AUX_TITLE = /^\s*maintenance\b/i;
 const isAux = (session) => isEvalSession(session) || AUX_TITLE.test(String(session?.title ?? ''));
 
-// A run emits short progress notes between tool calls; the report is the last
-// substantial message. Prefer the newest long message, fall back to the longest.
-function pickReport(messages) {
-  if (!messages.length) return '';
-  const last = messages.at(-1);
-  if (last.length >= 300) return last;
-  const substantial = messages.filter((text) => text.length >= 300);
-  if (substantial.length) return substantial.at(-1);
-  return messages.reduce((best, text) => (text.length > best.length ? text : best), '');
-}
-
+// A run emits short progress notes between tool calls; only its decision lines matter here.
 const money = (value) => {
   const number = Number(value);
   if (!Number.isFinite(number)) return String(value ?? '');
   return number.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 };
 
-function digest(decisions) {
+function fills(decisions) {
   const seen = new Set();
   const lines = [];
-  const fills = [];
-  const statuses = new Map();
   for (const decision of decisions) {
-    const key = [decision.ts, decision.symbol, decision.side, decision.status, decision.qty].join('|');
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const status = String(decision.status || '').toLowerCase();
-    statuses.set(status, (statuses.get(status) || 0) + 1);
-    if (status !== 'executed') continue;
+    if (String(decision.status || '').toLowerCase() !== 'executed') continue;
     const price = decision.price === null || decision.price === undefined ? '' : ` @ ${money(decision.price)}`;
-    fills.push(`${decision.symbol || ''} ${decision.side || ''} ${decision.qty ?? ''}${price}`.replace(/\s+/g, ' ').trim());
+    const line = `${String(decision.side || '').toUpperCase()} ${decision.qty ?? ''} ${decision.symbol || ''}${price}`
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (seen.has(line)) continue;
+    seen.add(line);
+    lines.push(line);
   }
-  if (!statuses.size) return [];
-  const order = ['executed', 'approved', 'rejected', 'cancelled', 'skipped', 'proposed'];
-  const counts = order
-    .filter((status) => statuses.has(status))
-    .map((status) => `${statuses.get(status)} ${status}`)
-    .join(' · ');
-  lines.push(`<b>${escapeHtml(counts)}</b>`);
-  if (fills.length) lines.push(escapeHtml(fills.join('\n')));
   return lines;
 }
 
-function header(session, decisionLines) {
-  const credits = session.usage?.total_credits ?? session.stats?.credits;
-  const duration = formatDuration(session.stats?.active_seconds);
-  const meta = [formatEt(session.created_at), duration, credits !== undefined ? `${credits} credits` : '', session.id]
-    .filter(Boolean)
-    .join(' · ');
-  return [`<b>${escapeHtml(session.title || 'Cloud run')}</b>`, escapeHtml(meta), '', ...decisionLines].join('\n').trim();
-}
-
 function compose(session, messages) {
-  const report = pickReport(messages);
-  const decisions = extractDecisions(messages.join('\n'));
-  const head = header(session, digest(decisions));
-  const reportChunks = report ? renderMarkdown(report) : [];
+  const executed = fills(extractDecisions(messages.join('\n')));
+  const head = `<b>${escapeHtml(formatEt(session.created_at))}</b> · ${escapeHtml(session.title || 'Cloud run')}`;
+  const body = executed.length ? executed.map((line) => escapeHtml(line)) : ['no orders'];
   const chunks = [];
-  if (reportChunks.length && head.length + reportChunks[0].length + 2 <= 3800) {
-    chunks.push(`${head}\n\n${reportChunks[0]}`, ...reportChunks.slice(1));
-  } else {
-    chunks.push(head, ...reportChunks);
+  let current = head;
+  for (const line of body) {
+    if (current.length + line.length + 1 > 3800) {
+      chunks.push(current);
+      current = line;
+    } else {
+      current = `${current}\n${line}`;
+    }
   }
+  if (current) chunks.push(current);
   return chunks;
 }
 
