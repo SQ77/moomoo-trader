@@ -215,8 +215,13 @@ async function resolveAccount(bin) {
   return accountCache;
 }
 
+// The dashboard refetches on every page load; only a changed book rewrites the
+// file, so an untouched account does not churn the working tree.
 function writeSnapshot(data) {
   try {
+    const stamp = (value) => JSON.stringify({ ...value, fetchedAt: '', savedAt: '' });
+    const previous = readSnapshot();
+    if (previous && stamp(previous) === stamp(data)) return;
     mkdirSync(dataDir(), { recursive: true });
     writeFileSync(snapshotFile(), `${JSON.stringify({ ...data, savedAt: new Date().toISOString() }, null, 2)}\n`);
   } catch {}
