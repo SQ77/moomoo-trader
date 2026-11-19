@@ -6,11 +6,11 @@ Updates replace the active cloud configuration, so this file is the source of re
 ## Cloud configuration
 
 <!--
-Retrieved at (UTC): 2026-11-18T04:54:41Z
+Retrieved at (UTC): 2026-11-19T01:52:26Z
 Agent ID: agent_00vob6ngngdmop6so9vt
-Cloud version: 12
-Local revision: r14
-Change summary: r13 rule set plus a long-only options sleeve for the final eight sessions: single-leg calls or puts only, expiry on or after 2026-12-04, delta 0.30-0.55, open interest >= 1,000, premium <= USD 5,000 per name and 10% of NAV in total, delta-adjusted exposure <= 2.5 x NAV, implied volatility <= 30% above 20-day realised without a dated event, -50% and +100% premium exits, no short premium and no exercise. At most one of the three candidates may be an option. Premium counts as deployed MV but does not satisfy the two-ticker minimum or the deployment floor. Option capability on 5830038 was verified read-only before the change.
+Cloud version: 13
+Local revision: r16
+Change summary: funnel loosening after day two's 21 kills and 0 passes. A dated catalyst is no longer the only admission route - three pre-research screens replace it (factor/sector distinctness, an expiring edge named and dated, geometry with reward:risk >= 1.5:1), with an observable invalidating condition accepted in place of a calendar event. The red team returns KILL, SHRINK or PASS instead of veto-only, where SHRINK caps a screen-passing idea at USD 5,000 at the limit and is re-gated at that size; it may no longer invent a test the researcher had no way to apply. The deployment floor rises to 30,000 for N >= 3 (was 0) and 35,000 at N = 2. Unchanged: the 50k cash floor and 50k MV cap, the 40% name cap, the USD 10,000 per-order ceiling, limit-only execution, no short premium, and the whole long-only options sleeve from r14.
 -->
 
 | Field | Value |
