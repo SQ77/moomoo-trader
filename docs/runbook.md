@@ -7,7 +7,7 @@ Operating loop for a trading day. Reference material (configuration, endpoints, 
 | When | Step | Check |
 | --- | --- | --- |
 | ~09:20 | `npm run collect` | Source reads `cli`; account is `5830038`; cash/net asset look sane |
-| 09:40, then hourly to 15:40 | Scheduled cloud runs fire (weekdays) | "Agent sessions" panel shows a new session within a few minutes |
+| 09:15, 09:45, then every 30 min to 15:45 | Scheduled cloud runs fire (weekdays) | "Agent sessions" panel shows a new session within a few minutes; the 09:15 one should log skipped and stop |
 | after each run | `npm run sync` | JSON result `{ scanned, appended, duplicates, error: "" }`; new lines appear in the decision log |
 | after the sync | `npm run notify` (or keep `--watch` running) | Telegram receives the run report |
 | after the close | `npm run collect` | Equity point written; drawdown chart extends |

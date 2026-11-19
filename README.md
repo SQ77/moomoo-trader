@@ -9,7 +9,7 @@ Trades are placed only by the cloud agent, and only on paper account `5830038`.
 | Component | Where | Purpose |
 | --- | --- | --- |
 | Cloud agent | Qoder Cloud Agents, `agent_00vob6ngngdmop6so9vt` | Snapshot → calendar gate → research → adversarial risk audit → limit-order execution on the paper account |
-| Schedule | `sched_10fd3187a42307de96755475` | Weekdays hourly, 09:40 then on the hour to 15:40 `America/New_York`, one session per run |
+| Schedule | `sched_10fd3187a42307de96755475` | Weekdays every 30 min, 09:15 (pre-market skip), 09:45, then on the half hour to 15:45 `America/New_York`, one session per run |
 | Dashboard | local Node server, `http://127.0.0.1:8787` | KPI strip, equity and drawdown charts, positions, open orders, cloud sessions, decision log |
 | Sync | `npm run sync` | Pulls JSON decision lines out of the newest cloud sessions into `data/decisions.jsonl` |
 | Notifier | `npm run notify` | Pushes finished run reports to Telegram (one-way) |
