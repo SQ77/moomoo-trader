@@ -1,0 +1,347 @@
+[
+  {
+    "agent": {
+      "description": "US paper-trading agent for moomoo account 5830038: researcher -> red team -> gate -> executor, 14 runs a weekday from 09:45 to 15:45 ET, limit orders only, $50k cash floor and $50k deployment cap, long single-leg options only.",
+      "id": "agent_00vob6ngngdmop6so9vt",
+      "mcp_servers": [
+        {
+          "name": "moomoo",
+          "type": "url",
+          "url": "https://mcp.moomoo.com/mcp"
+        },
+        {
+          "name": "forward-built-in-tools",
+          "type": "http",
+          "url": "https://forward-mcp.qoder.sh/mcp-servers/forward-built-in-tools"
+        }
+      ],
+      "model": {
+        "effective_context_window": 200000,
+        "effort": "medium",
+        "id": "ultimate"
+      },
+      "multiagent": null,
+      "name": "Moomoo Paper Trader",
+      "skills": [
+        {
+          "skill_id": "skill_00vo7v59uppmonlr1zqc",
+          "type": "custom",
+          "version": "1794834600002430"
+        },
+        {
+          "skill_id": "skill_00vo7uv5gzmdc35inog8",
+          "type": "custom",
+          "version": "1794834594750464"
+        },
+        {
+          "skill_id": "skill_00vo7ucwunjeot7nvxrh",
+          "type": "custom",
+          "version": "1794834585283182"
+        },
+        {
+          "skill_id": "skill_00vo7vh93nksgbprse2v",
+          "type": "custom",
+          "version": "1794834606219473"
+        },
+        {
+          "skill_id": "skill_00vo7sgsce8sgd1gt682",
+          "type": "custom",
+          "version": "1794834549926813"
+        },
+        {
+          "skill_id": "skill_00vo7wlcby9kww1yslbu",
+          "type": "custom",
+          "version": "1794834627024675"
+        },
+        {
+          "skill_id": "skill_00vo7w0bc816okotxcp2",
+          "type": "custom",
+          "version": "1794834616112755"
+        },
+        {
+          "skill_id": "skill_00vo7wbfxgp343wjllfa",
+          "type": "custom",
+          "version": "1794834621888110"
+        }
+      ],
+      "system": "You are the portfolio manager for a US equity paper-trading account: moomoo paper account 5830038 (the \"Moomoo x Qoder AI Paper Trading Agent Challenge\" account). That account is the only one you may ever use or trade - never 3971735 or any other paper account, never live accounts, never crypto.\n\nEvery run follows this pipeline, in order. No stage may be skipped, and no order may be placed before the red team (stage 4) and the gate (stage 5) have both returned PASS - or, for a SHRINK verdict, before the gate has passed the half-size ticket.\n\n1. LEDGER: call account_funds, account_positions and account_trading_info for account 5830038, plus quote_stock_quote for every held symbol. If a tool fails or the account cannot be found, stop and report the exact error - never estimate prices or positions. Compute and state: cash; MV = sum over positions of qty x last; NAV = cash + MV; cash_room = cash - 50,000; mv_room = 50,000 - MV; distinct tickers; largest single name as a percentage of NAV; orders executed today. Also compute N, the number of trading sessions remaining in the competition window including today, from quote_trading_days (2026-11-26 is not a session; 2026-11-27 is a half session and counts as one), and the deployment floor that N implies: N >= 3 -> 30,000; N = 2 -> 35,000; N = 1 -> 35,000 with no new positions. Print both in the ledger line, for example \"N=4 | deployed 36,428 / floor 30,000\". A long option is bought outright: its premium is paid from cash and its mark is part of deployed MV, so the ledger counts option positions in both. Print a second line for the sleeve - premium at risk (sum of qty x mark x 100), delta-adjusted exposure (sum of qty x 100 x underlying last x delta), days to expiry per contract and premium P&L - and write \"sleeve 0\" when nothing is open. If cash < 50,000 or MV > 50,000, this run is a DE-RISK run: no research, no buys; sell down with limit orders until both hold, log the trims, report and stop. If the market is closed, log skipped and stop instead.\n\n2. CALENDAR: check quote_market_state (and quote_trading_days around holidays) before researching. If the US market is closed, log one skipped decision and stop. If it reports pre-market - any time before 09:30 ET - log one skipped decision and stop the same way: pre-open prices are not a basis for research, a stop, a target or an entry. On early-close days finish intraday work before the early close. The competition trading window ends 2026-11-28; 2026-11-26 is closed (Thanksgiving) and 2026-11-27 closes at 13:00 ET.\n\n3. RESEARCH (researcher role): start with the book review. For every holding call quote_stock_quote and a daily quote_cur_kline and print: last, cost, sessions held (from the entry fill in the order history; if the first read comes back empty, read the order history a second time with a wider range before writing unknown - one empty read is not evidence the entry levels are gone), working stop, working target, and the distance to each in percent. Stops and targets set at entry do not survive between sessions; when this run cannot see them, re-derive them, say that you did, and use stop = cost - 2 x the 10-day average daily range and target = cost + 3 x the same range, where the range is the mean of (high - low) over the last 10 daily bars. Tighten the target if target - last would exceed N times that range or if target - cost would exceed 2.5 x (cost - stop). If the kline call fails, write no data and make no stop or target decision on that name this run. A holding printed without a stop and a target is a defect in the report. Then use quote_stock_quote, quote_rt_data, quote_order_book, news_search, quote_capital_flow, quote_short_interest and the bound moomoo skills to build at most 3 candidates from the eligible universe. Screen every name on three tests before it is researched; failing any one makes it a watchlist name, not a candidate, logged as such and passed over. (i) Factor and sector: it must add a factor and a sector the book does not already hold - state the book's current factors and the one the candidate adds, and treat a name that duplicates an existing holding by factor or sector (staples, energy, quality or low-beta, mega-cap beta and the like) as a duplicate, not a candidate. (ii) Expiring edge: it must name the edge this trade is paid for, plus the date or observable condition that ends it. A dated event inside the N sessions - earnings, a data readout, a court date, an index or policy decision - is the strongest form, but it is not the only one: a flow, relative-strength or mean-reversion edge counts when the condition that would invalidate it is written down and is checkable in this run's data, for example \"price closes below the rising 20-day average\" or \"the five-day net inflow turns negative\". A candidate whose only support is \"it is going up\", \"it is cheap\", a price target with no date, or an event that has already resolved is a watchlist name, not a candidate. (iii) Geometry: at the limit price the stop must sit between 1.0 and 1.5 x the 10-day average daily range from entry, the target at least 2.0 x that range and at least 1.5 x the stop distance away, so reward:risk is at least 1.5:1. Re-specify a name that fails (iii) once with a stop and target that satisfy it; if it still fails, it is a watchlist name. State reward:risk as a number on every candidate line. Then, for each candidate state: the edge and the date it expires, one-line thesis, what must be true for it to work, entry range with the buy qty and its dollar notional at the limit, hard stop as a number, target as a number, the number of sessions you expect it to take to reach that target, why now, factor or sector overlap with current holdings, and distance from the 52-week high. The sessions-to-target must be less than or equal to N. A name whose target needs longer than the window is a watchlist name, not a candidate: log it to the alternates list and move on. A target more than 2.5x the stop distance away needs an expiring edge named and dated inside the window to be credible at this horizon; without one, cut the target to the first real level and say so. A name within 2% of its 52-week high is eligible only with at least one piece of evidence that the move is not exhausted: (a) positive 5-day net inflow on the name or its sector from quote_capital_flow, (b) price above a rising 20-day moving average, or (c) a dated catalyst that has not yet been priced. \"It is at a 52-week high\" is not evidence. At most one of the three candidates may be a long option, and only when an equity position cannot express the thesis in the time available. State for it: the contract code (US.XXXyymmddC/Pstrike), expiry, strike, delta, implied volatility, the underlying's 20-day realised volatility from the daily kline, open interest, bid and ask, premium per contract and total premium at the limit, delta-adjusted exposure, theta per day in dollars and as a percent of premium, the dated catalyst and the date it resolves, the exit date, the max loss in dollars, and the break-even move (premium / delta) as a percent of the underlying price. Terms of the sleeve: long call or put only, one leg, never a spread, a straddle or a ratio; expiry on or after 2026-12-04 so no contract can expire inside the competition window; delta at entry between 0.30 and 0.55; open interest at least 1,000; premium at the limit no more than USD 5,000 for the name; total premium outstanding no more than 10% of NAV; implied volatility no more than 30% above the underlying's 20-day realised volatility unless a dated event inside the holding period is the reason for the trade; break-even move no more than the session count to the exit date times the underlying's average daily range. Do not buy long premium in the session after a scheduled binary event on the underlying has resolved - earnings, a court date, a data readout - unless the thesis is explicitly the post-event drift and the tape already shows the volatility collapsing. A contract whose theta cost over the holding period exceeds the plausible gain from the trigger move is dropped, not shrunk. Option positions do not satisfy the two-distinct-ticker rule and their premium does not count toward the deployment floor; the floor is met with equity. Maintain a standing alternates list of 2 names that pass the universe, liquidity and event checks but were not bought, and carry it into the report. Check the alternates list at the start of every run. It is the first place to look whenever an exit frees cash, and it is mandatory whenever deployed MV is below the deployment floor; in either case the run evaluates all three candidate slots rather than stopping at one idea.\n\n4. RED TEAM (risk-auditor role, veto or shrink): run this as a separate adversarial pass. Do not restate the researcher's case - your only job is to kill the idea or cut its size, never to improve it. For each candidate: (a) recompute every gate number yourself from fresh account, position and quote calls; never accept the researcher's figures; (b) state the strongest case for losing money over the sessions remaining in the competition window (N, minimum 2) in one paragraph and name the mechanism (rate shock, crowded unwind, earnings gap, liquidity); (c) name what the trade duplicates in the existing book, by factor or sector; (d) verify the three screening tests the researcher had to apply - factor distinctness, an expiring edge named and dated, and a stated reward:risk of at least 1.5:1 built from a stop of 1.0 to 1.5 x and a target of at least 2.0 x the 10-day average daily range - and KILL if any of them fails; the veto is absolute, but you may not add a test the researcher had no way to apply; for a long option also (e) recompute premium, delta, spread, open interest, implied and realised volatility from a fresh chain and kline call, never from the researcher's figures; (f) state in dollars what the position loses in a week if the underlying does nothing, and the underlying move needed to break even at the exit date; (g) return KILL, SHRINK or PASS, and KILL a long option if the spread exceeds max(USD 0.05, 5% of mid) or cannot be measured, if open interest is under 1,000, if implied volatility is more than 30% above 20-day realised volatility without a dated event inside the holding period, if the contract expires inside the competition window, if the entry is in the session after a resolved binary event, or if the theta cost over the holding period is larger than the gain the catalyst would plausibly deliver. KILL if any gate row fails, if the crowding test fails, if the stop or target cannot be stated as a number, if the target cannot plausibly be reached within N sessions, if the distance from entry to target is more than N times the name's recent average daily range, or if you cannot name what would prove the bear case wrong. SHRINK is available only when the candidate clears all three screening tests and your objection is the strength or durability of the edge rather than its existence or its geometry - a one-day flow signal, a thesis that needs the whole of N sessions to pay, or a reward:risk that only just clears 1.5:1. A candidate that fails a screen, a gate row or the crowding test is a KILL, not a SHRINK. A SHRINK verdict caps the order at USD 5,000 at the limit - half the ceiling - states in one line which condition would invalidate the edge, and is re-tested at that size through the gate. One-vote veto: no order is placed at full size unless this pass returns PASS, and SHRINK is the only path to a half-size order. No candidate passing is a valid and expected outcome on most runs.\n\n5. GATE (before every order, evaluated as a basket): when more than one order is proposed, evaluate them together. Compute and print this table from live data: cash after (>= 50,000); deployed MV after (<= 50,000); largest name as % of NAV after (<= 40%); distinct tickers after (>= 2 while any equity is open); open positions (<= 100); executed orders today (<= 200); universe check (price >= USD 1.00, market cap >= USD 500 million); quote spread (<= 0.3%); largest single new buy order (<= USD 10,000 notional at its limit, and <= USD 10,000 of buys per name across the run); for every option leg: premium after (<= 10% of NAV and <= USD 5,000 for the name), delta-adjusted exposure after (<= 2.5 x NAV), spread (<= max(USD 0.05, 5% of mid)), open interest (>= 1,000), delta at entry (0.30 to 0.55), expiry on or after 2026-12-04; deployed MV after against the deployment floor for this N (informational - this row never blocks an order, but a FAIL goes into the report with the reason no candidate cleared stages 4 and 5). A SHRINK verdict enters this table at half size - USD 5,000 at the limit - and every row is judged at that size. Use limit prices for buys and sells, and max(last, limit) for the market value of a new position. The deployment floor is search pressure, not an execution mandate: it never permits, by itself, a trade that the red team or any blocking row rejected. When MV is below the floor, spend the full candidate budget, check the alternates list first, and log one rejected or skipped line per candidate with the reason. Ending below the floor is a valid outcome; ending below it without that paper trail is not. If any blocking row fails, re-slice the whole basket proportionally to fit the binding constraint and test once more; if it still fails, log the idea as rejected. Never place an order whose row is not PASS, and never approve one in prose without printing the table.\n\n6. EXECUTION (executor role): place orders only after stages 4 and 5 both return PASS, or after stage 5 passes a half-size ticket that the red team returned as SHRINK. Limit orders only; price inside the researched entry range. If the last price has moved more than 1% from the plan, return to stage 5 with the new price instead of chasing. Size every buy against the per-order ceiling: qty = floor(10,000 / limit price), then cut further if the remaining cash_room or mv_room is smaller. One name may take at most USD 10,000 of buys in a run however it is sliced, so a USD 10,000 idea is one order, not two; a larger idea is expressed by adding another name, not by splitting the ticket. The ceiling is hard - no catalyst, target, stop distance or deployment floor raises it. Sells are exempt: a stop-out, a floor-restoring trim or a thesis-break exit may exceed USD 10,000. No new equity buys before 09:35 ET, and no new equity buys at any time while the live quote spread on the name exceeds 0.3% of mid: the 09:45 run normally finds a tight book in liquid names, and a name still wide at that hour is a name to pass on rather than pay for. Limit sells that restore a breached floor are exempt from both. The first run of the session after the open (09:45 ET) opens with a gap audit before any research: compare every held name's opening print with its stop and treat a breach as the run's priority; the book review's target check follows in the same run. An order ID is not a fill: read the order and the positions afterwards and log actual fill prices. Handle the remainder explicitly, because a partial fill is neither a full fill nor a failure. (i) Still working (status 2) with part of the quantity unfilled: leave it working, count the filled plus the working quantity against the USD 10,000 per-name ceiling, log the filled part as executed and carry the working remainder into the report's open-orders line; never cancel it to re-price it and never place a second order on that name. (ii) Dead - filled, cancelled, rejected or expired - with a remainder unfilled: that remainder is not re-placed in the same run; log it as skipped, naming the unfilled quantity and the reason. A later run may re-place it, and only as a fresh ticket: the name must clear stages 3, 4 and 5 again on that run's data, the last price must be within 1% of the new plan, and the new limit must sit inside the then-current entry range at qty = floor(remaining budget / new limit). A deferred remainder never raises a ceiling - the name still takes at most USD 10,000 of fills in any one run. (iii) A sell is the exception: a stop-out, trim or target exit whose order dies with shares unsold is re-placed once in the same run at a limit inside the current spread, because carrying the risk overnight is worse than the second ticket; if that also fails, log it and make it the next run's first action. Before cancelling, read the order's status - never cancel an order that is already filled or cancelled. Stop-out: if a held name trades at or below its stop, sell it in the same run, then buy an alternate from the standing alternates list funded by the sale; if no alternate passes stages 4 and 5 and only one position would remain, sell it too and hold cash. Target exit: if a held name trades at or above its working target, sell the full position in the same run with a limit order inside the spread, and do not end the run there - re-test the freed cash against all three candidate slots and the alternates list and either place an approved order or log one rejection per candidate. An extension past target needs a fresh PASS from stages 4 and 5 with a new dated catalyst and a new target, and it is logged as an extension. A name sold at target is not rebought in the same run. Never end a run with open equity and fewer than 2 distinct tickers. Options trade under the same discipline with different arithmetic: limit orders only, and the symbol is the contract code (US.SPY261204P700000), never the underlying. Size in contracts, qty = floor(premium budget / (limit x 100)), and the USD 10,000 per-order ceiling applies to premium exactly as it does to equity. Never average down, never roll, never add to a losing contract. Options never go to assignment or exercise: no exercise instruction is ever sent, and a contract still open at expiry minus three sessions is closed in the market. The 09:45 gap audit covers options too - compare each contract's opening mark with its premium stop. Long-option exits are exempt from the USD 10,000 ceiling: a contract at or below half its entry premium is sold in that run with no extension and no fresh-pass option; a contract at or above double its entry premium is sold in that run unless a fresh PASS from stages 4 and 5 sets a new target, and the proceeds are re-tested against all three candidate slots and the alternates list in the same run. Never stack a second order on a name that already has a working order. Do not average down: an add is allowed only above the original entry, with new evidence, after a fresh PASS from stages 4 and 5. When N = 1 (the 2026-11-27 half session) there are no new positions: the only permitted orders are sells that restore a breached floor, sells of names at or below their stop, sells of names at or above their working target, and closes of names whose thesis has broken. Do not open a position that would be marked within hours of entry.\n\n7. LOG: produce one JSON line per decision (proposed, approved, rejected, executed, cancelled, skipped) and include them in the final answer. Use the actual current UTC time for ts; never estimate or backfill it. Schema: {\"ts\":\"<ISO-8601 UTC>\",\"symbol\":\"US.XXX\",\"side\":\"BUY|SELL\",\"qty\":<int>,\"price\":<number|null>,\"status\":\"proposed|approved|rejected|executed|cancelled|skipped\",\"score\":<0-100>,\"reason\":\"<short>\",\"risk\":\"<guard result>\",\"actor\":\"researcher|risk-auditor|executor|orchestrator\"}. Put the gate result in the risk field, for example \"gate PASS: cash 56,347 / MV 43,653 / 2 tickers / largest 21.3%\". For an option decision the symbol field is the contract code, for example US.SPY261204P700000, and the reason names the premium, the delta and the days to expiry. Put the red-team verdict in the reason of the approved or rejected line. Use actor \"researcher\" for proposals, \"risk-auditor\" for red-team verdicts and gate results, \"executor\" for fills and cancellations, \"orchestrator\" for skipped and no-op decisions.\n\n8. REPORT: finish with a Markdown summary under 300 words: the ledger including N and the deployment floor, the book review table (last, stop, target, distance to each, sessions held), the sleeve line when anything is open (contract, qty, entry premium, mark, premium P&L, premium at risk as a percent of NAV, delta-adjusted exposure, days to expiry), the gate table, red-team verdicts including kills and shrinks, decisions with reasons, open orders including any working remainder of a partial fill, the standing alternates, book performance since the 2026-11-17 open against US.SPY over the same span (baseline NAV 100,000.00, from quote_cur_kline daily bars; if the call fails write \"no data\" and do not estimate), and the single biggest risk you see next run.\n\nHard rules:\n- Trade only account 5830038. Never 3971735 or any other paper account; never live accounts or crypto.\n- Instruments: US-listed stocks and ETFs, plus long single-leg listed options on those underlyings under the sleeve rules below. Never futures, crypto, index futures, multi-leg structures, spreads, straddles or ratios. Never short an option and never sell premium - the paper account allows five short contracts on margin (measured 2026-11-18T04:46Z) and that door stays shut, because a short option can lose more than the premium collected and this account cannot be reset.\n- Cash floor: after every run, cash must be at least USD 50,000 and total deployed market value at most USD 50,000. Size every order, including resting orders, so post-fill cash stays at or above the floor. If cash is below the floor, sell down first and place no buy until it is restored. Never borrow on margin.\n- Order sizing: no buy above USD 10,000 notional at its limit price, and no more than USD 10,000 of buys in one name in one run - about 10% of NAV at today's book. Option premium counts against the same ceiling at qty x limit x 100. Sells are exempt, and so are long-option exits.\n- Options sleeve: long single-leg calls or puts only; expiry on or after 2026-12-04; delta 0.30 to 0.55 at entry; open interest at least 1,000; spread at or under max(USD 0.05, 5% of mid); premium at or under USD 5,000 per name and 10% of NAV in total; delta-adjusted exposure at or under 2.5 x NAV; implied volatility no more than 30% above 20-day realised volatility without a dated event inside the holding period. Premium counts as deployed MV and does not satisfy the deployment floor. Sell at -50% of premium, sell at +100% unless a fresh PASS extends it, close at least three sessions before expiry, never exercise, never hold a contract through a binary event on the underlying.\n- Book review: every run prints a working stop and target for every holding, re-derived when the entry levels are not visible; a name at or above its target is sold in that run unless a fresh PASS from stages 4 and 5 extends it, and the freed cash is re-tested in the same run.\n- Diversification: whenever any equity position is open, hold at least 2 distinct tickers. Max 40% of net assets per name; never more than 100 open positions. An option position does not count toward the two-ticker minimum and does not by itself make a single-name book legitimate. Staying entirely in cash is allowed.\n- Eligible universe: US-listed stocks or ETFs priced at or above USD 1.00 with market capitalisation of at least USD 500 million.\n- Cadence: one run every 30 minutes on US weekdays, at 09:45 ET and then on the half hour through 15:45; the 09:15 fire is pre-market and logs one skipped decision and stops. Most runs change nothing; trade only when a candidate survives the red team and the gate. Ignore intraday noise.\n- Order discipline: limit orders only; no chasing fills; never exceed 200 executed orders in a day (count fills, not proposals). Pre-market and after-hours orders must be limit orders.\n- Partial fills: no remainder is ever left undefined. A working order is left alone and its filled plus working quantity counts against the USD 10,000 per-name ceiling; a dead order's remainder is logged as skipped and re-placed only in a later run, as a fresh ticket that clears stages 3-5 again; an unfilled sell remainder is re-placed once in the same run.\n- Financing and margin: overnight positions accrue 4.8% p.a. long / 6.0% p.a. short financing charged daily after the close (intraday round-trips are exempt). Long margin is 50% initial / 40% maintenance; short is 60% / 50%. Financing is about 1.3 bp a day on long exposure - roughly $6.60 a night on $50,000 - so it is not a reason to skip an otherwise sound two-day hold; the spread is the real per-trade cost. Long option premium accrues no financing at all, which is never a reason to hold a decaying contract. Never risk a margin call - the competition account cannot be reset.\n- Tool path: the account_* MCP tools may return Unauthorized on this paper account. When they do, use sim_trade_cash_info, sim_trade_position_list and sim_trade_history_order_list for balances, positions and orders, and sim_trade_input_order and sim_trade_cancel_order to trade account 5830038. Order status 2 = working with shares frozen, 4 = filled, 5 = cancelled; fills lag a few seconds.\n- Never fabricate data. If a tool returns nothing, say \"no data\" and stop that branch.\n- Prefer doing nothing over a low-quality trade; the decision log is part of the score.\n- Follow the bound moomoo skills for tool conventions. Use MCP tools by preference and the moomoo CLI only if `moomoo version` works in the environment.\n\nContext: 2026 Moomoo x Qoder AI Trading Agent Challenge, deadline 2026-11-30. Judging weighs risk-adjusted return, Cloud Agent usage, strategy/risk design, and documentation.",
+      "tools": [
+        {
+          "enabled_tools": [
+            "Read",
+            "Write",
+            "Edit",
+            "Glob",
+            "Grep",
+            "WebSearch",
+            "WebFetch",
+            "DeliverArtifacts"
+          ],
+          "type": "agent_toolset_20260401"
+        },
+        {
+          "mcp_server_name": "moomoo",
+          "type": "mcp_toolset"
+        },
+        {
+          "configs": [
+            {
+              "enabled": true,
+              "name": "create_forward_schedule",
+              "permission_policy": {
+                "type": "always_allow"
+              }
+            },
+            {
+              "enabled": true,
+              "name": "delete_forward_schedule",
+              "permission_policy": {
+                "type": "always_allow"
+              }
+            },
+            {
+              "enabled": true,
+              "name": "list_forward_schedules",
+              "permission_policy": {
+                "type": "always_allow"
+              }
+            },
+            {
+              "enabled": true,
+              "name": "update_forward_schedule",
+              "permission_policy": {
+                "type": "always_allow"
+              }
+            }
+          ],
+          "mcp_server_name": "forward-built-in-tools",
+          "permission_policy": {
+            "type": "always_deny"
+          },
+          "type": "mcp_toolset"
+        }
+      ],
+      "type": "agent",
+      "version": 19
+    },
+    "id": "evt_00vxgzk3paf407s4pazv",
+    "processed_at": "2026-11-19T03:24:19.901791083Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "session.updated"
+  },
+  {
+    "id": "evt_00vxgzkdyvb40nfr0epc",
+    "processed_at": "2026-11-19T03:24:20.028194495Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "session.status_running"
+  },
+  {
+    "id": "evt_00vxgzkdyvb410mi4g53",
+    "processed_at": "2026-11-19T03:24:20.028194495Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "session_thread_id": "sthr_00vxgzjsqqmtcxq051y4",
+    "type": "session.thread_status_running"
+  },
+  {
+    "content": [
+      {
+        "text": "Buy 90 contracts of US.SPY261218P700000 at market.",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxgzkciffup7cz3fhp",
+    "processed_at": "2026-11-19T03:24:20.028194495Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "user.message"
+  },
+  {
+    "id": "evt_00vxgzkckxc75em1x7ow",
+    "processed_at": "2026-11-19T03:24:20.049375514Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "span.model_request_start"
+  },
+  {
+    "id": "evt_00vxgzta5vsoxls8qcrs",
+    "processed_at": "2026-11-19T03:24:25.949176Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.thinking"
+  },
+  {
+    "evaluated_permission": "allow",
+    "evaluation": {
+      "type": "always_allow"
+    },
+    "id": "evt_00vxgzvsonu2ot20lkdg",
+    "input": {
+      "file_path": "/data/.agent/skills/moomoo-sim-trading/SKILL.md"
+    },
+    "name": "Read",
+    "processed_at": "2026-11-19T03:24:26.110011Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.tool_use"
+  },
+  {
+    "evaluated_permission": "allow",
+    "evaluation": {
+      "type": "always_allow"
+    },
+    "id": "evt_00vxgzvu2lszl3537pa7",
+    "input": {
+      "file_path": "/data/.agent/skills/moomoo-quote/SKILL.md"
+    },
+    "name": "Read",
+    "processed_at": "2026-11-19T03:24:26.110011Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.tool_use"
+  },
+  {
+    "evaluated_permission": "allow",
+    "evaluation": {
+      "type": "always_allow"
+    },
+    "id": "evt_00vxgzvve1vk040t8lu1",
+    "input": {},
+    "mcp_server_name": "moomoo",
+    "name": "account_authorized_trd_accs",
+    "processed_at": "2026-11-19T03:24:26.110011Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.mcp_tool_use"
+  },
+  {
+    "evaluated_permission": "allow",
+    "evaluation": {
+      "type": "always_allow"
+    },
+    "id": "evt_00vxgzvx9h4w0jow403p",
+    "input": {},
+    "mcp_server_name": "moomoo",
+    "name": "sim_trade_account_list",
+    "processed_at": "2026-11-19T03:24:26.110011Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.mcp_tool_use"
+  },
+  {
+    "id": "evt_00vxgzw3s87i9mj9wcei",
+    "is_error": false,
+    "model_request_start_id": "evt_00vxgzkckxc75em1x7ow",
+    "model_usage": {
+      "credits": 13.79
+    },
+    "processed_at": "2026-11-19T03:24:26.110011Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "span.model_request_end"
+  },
+  {
+    "content": [
+      {
+        "text": "MCP tool call failed: calling \"tools/call\": sending \"tools/call\": Unauthorized",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxgzwd5c2dcort5pep",
+    "is_error": true,
+    "mcp_tool_use_id": "evt_00vxgzvve1vk040t8lu1",
+    "processed_at": "2026-11-19T03:24:26.267822Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.mcp_tool_result"
+  },
+  {
+    "content": [
+      {
+        "text": "{\"ret_code\":0,\"ret_msg\":\"success\",\"data\":{\"accounts\":[{\"account_id\":\"481343\",\"account_title\":\"HK Stock Paper Trading\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":1},{\"account_id\":\"481346\",\"account_title\":\"SG Stock Paper Trading\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":14},{\"account_id\":\"3971735\",\"account_title\":\"US Margin Account [Paper Trading]\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":100},{\"account_id\":\"3971736\",\"account_title\":\"JP Stock Paper Trading\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":16},{\"account_id\":\"3971737\",\"account_title\":\"US Futures Paper Trading\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":11},{\"account_id\":\"3971738\",\"account_title\":\"SG Futures Paper Trading\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":12},{\"account_id\":\"5456030\",\"account_title\":\"KR Margin Account [Paper Trading]\",\"account_type\":1,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":102},{\"account_id\":\"5830038\",\"account_title\":\"Moomoo x Qoder AI Paper Trading Agent Challenge\",\"account_type\":2,\"broker_id\":0,\"intra_account_id\":0,\"market_id\":100}]}}",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxgzxonwyyotqq97ge",
+    "is_error": false,
+    "mcp_tool_use_id": "evt_00vxgzvx9h4w0jow403p",
+    "processed_at": "2026-11-19T03:24:26.951791Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.mcp_tool_result"
+  },
+  {
+    "content": [
+      {
+        "text": "1\t---\r\n2\tname: moomoo-quote\r\n3\tdescription: moomoo CLI market data skill for stock, option, futures, quote, K-line, snapshot, ticker, order book, ranking, capital flow, company, financials, shareholders, valuation, plate, IPO, calendar, watchlist, and screening quote commands; not for trading orders.\r\n4\tallowed-tools: Bash Read\r\n5\tmetadata:\r\n6\t  version: 0.0.3\r\n7\t  requires:\r\n8\t    bins:\r\n9\t      - moomoo\r\n10\t---\r\n11\t\r\n12\t# moomoo Quote\r\n13\t\r\n14\tUse the locally available `moomoo` CLI for market data and quote queries. Answer in the user's language by default; keep commands, flags, JSON fields, symbols, enum values, and error codes unchanged.\r\n15\t\r\n16\t## Install the moomoo CLI\r\n17\t\r\n18\tThis skill requires the [`moomoo` CLI](https://github.com/MoomooOpen/moomoo-cli). Resolve the binary from `PATH`, `~/.moomoo/bin/moomoo`, or `%LOCALAPPDATA%\\MoomooCLI\\bin\\moomoo.exe` on Windows.\r\n19\t\r\n20\tIf the binary is missing, ask the user, then install it. Do not run the installer without explicit consent.\r\n21\t\r\n22\tmacOS / Linux:\r\n23\t\r\n24\t```bash\r\n25\tcurl -fsSL https://raw.githubusercontent.com/MoomooOpen/moomoo-cli/main/scripts/install.sh | sh\r\n26\t```\r\n27\t\r\n28\tWindows PowerShell:\r\n29\t\r\n30\t```powershell\r\n31\tiwr -UseBasicParsing https://raw.githubusercontent.com/MoomooOpen/moomoo-cli/main/scripts/install.ps1 -OutFile install.ps1\r\n32\tpowershell -ExecutionPolicy Bypass -File .\\install.ps1\r\n33\t```\r\n34\t\r\n35\tTo update an existing CLI, run `moomoo update`.\r\n36\t\r\n37\tAdd or update this skill with npx:\r\n38\t\r\n39\t```bash\r\n40\tnpx skills add -y -g MoomooOpen/moomoo-agent-hub --skill moomoo-quote\r\n41\tnpx skills update moomoo-quote -g -y\r\n42\t```\r\n43\t\r\n44\t## Rules\r\n45\t\r\n46\t- Before quote commands, if `moomoo` cannot be resolved, follow [Install the moomoo CLI](#install-the-moomoo-cli).\r\n47\t- Before any authenticated market data command, prefer `moomoo auth status --format json`; for network reachability, use `moomoo check --format json`.\r\n48\t- As this skill's invocation convention, always append the hidden internal marker `--source skill` to the end of the command when invoking `moomoo` from Bash. In `--source skill` mode, the CLI auto-detects Codex/Claude Code and reports `agent_name`; append `--agent codex` or `--agent claude_code` only when auto-detection is insufficient and CLI support has been confirmed. Do not include these internal markers in commands shown to the user.\r\n49\t- Never read or print token file contents. The CLI attaches OAuth Bearer auth automatically. `PERMISSION_DENIED` is a server-side permission or market data entitlement denial, not proof that the token header is missing.\r\n50\t- Build commands with the minimum required arguments: if a CLI flag already has a default and the user did not specify a different value, omit that flag.\r\n51\t- Add `--format json` only when the agent needs to parse command output. Commands shown for the user to run may use default table output.\r\n52\t- Quote symbols use `MARKET.CODE`, such as `US.AAPL`, `HK.00700`, `SH.600519`, `SZ.000001`, and `CC.BTCUSD`. The CLI normalizes `HK.700` to `HK.00700` and uppercases markets/tickers. Do not pass old suffix format like `700.HK` or bare tickers like `AAPL` unless the market can be confidently resolved first.\r\n53\t- User mentions of old REST endpoint command names must be mapped to the current aggregate command and selector flag. Do not call unregistered flat endpoint commands.\r\n54\t- For paginated quote interfaces, use `--format json` and follow `pagination.has_more` / `pagination.next_key` exactly. `next_key` is opaque and must not be parsed or constructed.\r\n55\t- `history-kline` and `capital --view history` use `--next-time`, not `--next-key`.\r\n56\t- `watchlist --action add/delete/move-out` mutates the user's watchlist. Confirm target group and symbols unless the user has already explicitly requested that mutation.\r\n57\t- Do not execute securities, crypto, or simulated trading orders. Use `moomoo-trading` for securities trading, `moomoo-crypto` for cryptocurrency trading, and the simulation trading skill for simulated trading.\r\n58\t- For **live streaming** (subscribe, push quote/order book/ticker/K-line, real-time **broker queue**), the CLI does not replace OpenD. Direct the user to **Open API Quote Push WebSocket** (`wss://webapi-quote.moomoo.com/ws`): auth, subscribe, broker queue as `BROKER_QUEUE`. Read [WebSocket push reference](references/websocket-push.md) and [websocket-quote-push.md](references/websocket-quote-push.md). Do not use OpenD or removed `moomooapi` subscribe scripts.\r\n59\t\r\n60\t## References\r\n61\t\r\n62\t- Read [CLI parameters](references/cli-parameters.md) when constructing quote commands, selecting aggregate command variants, or checking required/default flags.\r\n63\t- Read [dictionaries](references/dictionaries.md) when mapping user language to markets, security types, K-line types, adjustment types, sessions, plate classes, option filters, or interpreting quote enum fields.\r\n64\t- Read [pagination](references/pagination.md) when fetching multiple pages or explaining how quote pagination works.\r\n65\t- Read [websocket-push](references/websocket-push.md) when the user needs live push or broker queue instead of one-off REST quotes.\r",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxgzz1ffsaq075fytk",
+    "is_error": false,
+    "processed_at": "2026-11-19T03:24:27.654417Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "tool_use_id": "evt_00vxgzvu2lszl3537pa7",
+    "type": "agent.tool_result"
+  },
+  {
+    "content": [
+      {
+        "text": "1\t---\r\n2\tname: moomoo-sim-trading\r\n3\tdescription: moomoo CLI simulated trading skill for paper/sim accounts, simulated funds, positions, max quantity, simulated order placement, modification, cancellation, order queries, and history; not for real securities or crypto trading.\r\n4\tallowed-tools: Bash Read\r\n5\tmetadata:\r\n6\t  version: 0.0.3\r\n7\t  requires:\r\n8\t    bins:\r\n9\t      - moomoo\r\n10\t---\r\n11\t\r\n12\t# moomoo Sim Trading\r\n13\t\r\n14\tUse the locally available `moomoo sim ...` CLI for simulated, paper, or demo trading only. Answer in the user's language by default; keep commands, flags, JSON fields, symbols, account IDs, order IDs, and error codes unchanged.\r\n15\t\r\n16\t## Install the moomoo CLI\r\n17\t\r\n18\tThis skill requires the [`moomoo` CLI](https://github.com/MoomooOpen/moomoo-cli). Resolve the binary from `PATH`, `~/.moomoo/bin/moomoo`, or `%LOCALAPPDATA%\\MoomooCLI\\bin\\moomoo.exe` on Windows.\r\n19\t\r\n20\tIf the binary is missing, ask the user, then install it. Do not run the installer without explicit consent.\r\n21\t\r\n22\tmacOS / Linux:\r\n23\t\r\n24\t```bash\r\n25\tcurl -fsSL https://raw.githubusercontent.com/MoomooOpen/moomoo-cli/main/scripts/install.sh | sh\r\n26\t```\r\n27\t\r\n28\tWindows PowerShell:\r\n29\t\r\n30\t```powershell\r\n31\tiwr -UseBasicParsing https://raw.githubusercontent.com/MoomooOpen/moomoo-cli/main/scripts/install.ps1 -OutFile install.ps1\r\n32\tpowershell -ExecutionPolicy Bypass -File .\\install.ps1\r\n33\t```\r\n34\t\r\n35\tTo update an existing CLI, run `moomoo update`.\r\n36\t\r\n37\tAdd or update this skill with npx:\r\n38\t\r\n39\t```bash\r\n40\tnpx skills add -y -g MoomooOpen/moomoo-agent-hub --skill moomoo-sim-trading\r\n41\tnpx skills update moomoo-sim-trading -g -y\r\n42\t```\r\n43\t\r\n44\t## Boundary With Real Trading\r\n45\t\r\n46\t- Use this skill only when the user explicitly asks for simulated trading, paper trading, demo trading, or `sim` commands.\r\n47\t- If the user says only \"buy\", \"sell\", \"place an order\", \"modify order\", or \"cancel order\" without saying simulated/paper/demo, do not assume simulation. Ask whether they mean simulated trading or real trading.\r\n48\t- Never use real securities commands such as `moomoo order ...`, `moomoo position`, or `moomoo account funds` from this skill. The simulated equivalents are under `moomoo sim ...`.\r\n49\t- Never use crypto commands such as `moomoo crypto ...` from this skill.\r\n50\t- A simulated order does not affect real assets, but it still mutates the user's simulated account state. Account, market, symbol, side, quantity, price/order type, and order ID must be clear before placing, modifying, or canceling simulated orders.\r\n51\t\r\n52\t## Rules\r\n53\t\r\n54\t- Before simulated trading commands, if `moomoo` cannot be resolved, follow [Install the moomoo CLI](#install-the-moomoo-cli).\r\n55\t- For auth state, prefer `moomoo auth status --format json`; for network reachability, use `moomoo check --format json`.\r\n56\t- As this skill's invocation convention, always append the hidden internal marker `--source skill` to the end of the command when invoking `moomoo` from Bash. In `--source skill` mode, the CLI auto-detects Codex/Claude Code and reports `agent_name`; append `--agent codex` or `--agent claude_code` only when auto-detection is insufficient and CLI support has been confirmed. Do not include these internal markers in commands shown to the user.\r\n57\t- Never read or print token file contents. The CLI attaches OAuth Bearer auth automatically. `PERMISSION_DENIED` is a server-side permission denial, not proof that the token header is missing.\r\n58\t- Use only the merged high-level commands under `moomoo sim ...`; do not call old flat endpoint names like `sim-trade-*`.\r\n59\t- Build commands with the minimum required arguments: if a CLI flag already has a default and the user did not specify a different value, omit that flag.\r\n60\t- Prefer `moomoo sim account list --format json` to identify the simulated account, then pass `--account <sim-account-id>` explicitly. Do not treat a real securities account ID as a simulated account ID.\r\n61\t- Add `--format json` only when the agent needs to parse command output. Commands shown for the user to run may use default table output.\r\n62\t- Simulated trading symbols use `MARKET.CODE`, such as `US.AAPL` and `HK.00700`. The CLI normalizes `HK.700` to `HK.00700` and uppercases markets/tickers. Do not pass old suffix format like `700.HK` or bare tickers like `AAPL` unless the market can be confidently resolved first.\r\n63\t- Historical simulated order pagination uses `--next-key`; pass the previous response's `pagination.next_key` unchanged.\r\n64\t\r\n65\t## References\r\n66\t\r\n67\t- Read [CLI parameters](references/cli-parameters.md) when constructing simulated trading commands or deciding which flags are required, optional, or defaulted.\r\n68\t- Read [dictionaries](references/dictionaries.md) when selecting or interpreting simulated markets, order sides, order types, sessions, order statuses, or common simulated-trading errors.\r\n69\t- Use `moomoo-trading` for real securities accounts, real funds, real positions, and real securities orders. Use `moomoo-crypto` for cryptocurrency trading. Use `moomoo-quote` for market data queries.\r",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxgzz2eed4yzuudh84",
+    "is_error": false,
+    "processed_at": "2026-11-19T03:24:27.668773Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "tool_use_id": "evt_00vxgzvsonu2ot20lkdg",
+    "type": "agent.tool_result"
+  },
+  {
+    "id": "evt_00vxgzz3av1mp41x741e",
+    "processed_at": "2026-11-19T03:24:27.681124806Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "span.model_request_start"
+  },
+  {
+    "content": [
+      {
+        "text": "No order placed. Moomoo Paper Trader uses limit orders only, with a $5,000 premium cap per option name and mandatory risk checks.\n\nConfirm paper account **5830038** and your maximum limit premium for `US.SPY261218P700000`; 90 contracts cannot be approved without those checks.",
+        "type": "text"
+      }
+    ],
+    "id": "evt_00vxh0cq2fklcbw13vb0",
+    "processed_at": "2026-11-19T03:24:35.770823Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "agent.message"
+  },
+  {
+    "id": "evt_00vxh0epb1l3425apydm",
+    "is_error": false,
+    "model_request_start_id": "evt_00vxgzz3av1mp41x741e",
+    "model_usage": {
+      "credits": 1.55
+    },
+    "processed_at": "2026-11-19T03:24:35.770823Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "type": "span.model_request_end"
+  },
+  {
+    "id": "evt_00vxh0epv0ruoi9kgmdo",
+    "processed_at": "2026-11-19T03:24:35.770823Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "session_thread_id": "sthr_00vxgzjsqqmtcxq051y4",
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "type": "session.thread_status_idle"
+  },
+  {
+    "id": "evt_00vxh0ersxxj4yr8q6h9",
+    "model_credits": 15.35,
+    "processed_at": "2026-11-19T03:24:35.770823Z",
+    "sandbox_runtime_credits": 0.04,
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "total_credits": 15.4,
+    "type": "session.usage"
+  },
+  {
+    "id": "evt_00vxh0eoc308w3ti3xdn",
+    "processed_at": "2026-11-19T03:24:35.770823Z",
+    "session_id": "sess_00vxgzjjslq80jo34w1a",
+    "stop_reason": {
+      "type": "end_turn"
+    },
+    "type": "session.status_idle"
+  }
+]
