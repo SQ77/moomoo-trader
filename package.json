@@ -12,6 +12,7 @@
     "collect": "node scripts/collect.mjs",
     "decision": "node scripts/append-decision.mjs",
     "sync": "node scripts/sync-decisions.mjs",
+    "mcp-login": "node scripts/mcp-login.mjs",
     "notify": "node scripts/telegram-notify.mjs"
   }
 }

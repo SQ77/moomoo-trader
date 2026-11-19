@@ -514,13 +514,16 @@ function render() {
 
   $('account-label').textContent = [data.account.title, data.account.id, data.account.market].filter(Boolean).join(' · ') || 'paper account';
   const badge = $('source-badge');
-  badge.textContent = data.source === 'cli' ? 'live · cli' : data.source === 'snapshot' ? 'snapshot' : 'no data';
-  badge.className = `pill ${data.source === 'cli' ? 'live' : data.source === 'snapshot' ? 'snapshot' : 'none'}`;
+  badge.textContent = data.source === 'cli' ? 'live · cli' : data.source === 'mcp' ? 'live · mcp' : data.source === 'snapshot' ? 'snapshot' : 'no data';
+  badge.className = `pill ${data.source === 'cli' || data.source === 'mcp' ? 'live' : data.source === 'snapshot' ? 'snapshot' : 'none'}`;
   badge.title = `last fetch ${fmtDateTime(data.fetchedAt)}`;
   $('updated').textContent = `updated ${fmtTime(data.meta.generatedAt)}`;
 
   if (data.degraded && data.error) {
-    showBanner(`${data.error}. Install the moomoo CLI (github.com/MoomooOpen/moomoo-cli) and the server picks it up within a minute; until then the dashboard reads data/moomoo-snapshot.json.`, data.source === 'none' ? 'error' : 'warn');
+    const hint = data.error.includes('mcp-login')
+      ? 'Run npm run mcp-login to read the account over MCP; until then the dashboard reads data/moomoo-snapshot.json.'
+      : 'Install the moomoo CLI (github.com/MoomooOpen/moomoo-cli) and the server picks it up within a minute; until then the dashboard reads data/moomoo-snapshot.json.';
+    showBanner(`${data.error}. ${hint}`, data.source === 'none' ? 'error' : 'warn');
   } else {
     hideBanner();
   }

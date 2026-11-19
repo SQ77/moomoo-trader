@@ -43,7 +43,7 @@ function sendJson(res, status, payload) {
 
 async function buildDashboard(force) {
   const account = await fetchAccount();
-  if (account.source === 'cli') appendEquity(account, snapshotEveryMs);
+  if (account.source === 'cli' || account.source === 'mcp') appendEquity(account, snapshotEveryMs);
   const metrics = buildMetrics(account, { timeZone: reportTz, limitPct });
   const cloud = await fetchCloudSessions();
   return {

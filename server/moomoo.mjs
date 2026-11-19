@@ -4,6 +4,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { dataDir, dataFile } from './paths.mjs';
+import { callTool, mcpAvailable } from './mcp.mjs';
 
 const execFileAsync = promisify(execFile);
 const snapshotFile = () => dataFile('moomoo-snapshot.json');
@@ -156,10 +157,10 @@ export function normalizePositions(raw) {
     const side = positionSide(pick(item, 'side', 'direction'));
     const qty = num(pick(item, 'qty', 'quantity', 'volume'));
     const costPrice = num(pick(item, 'cost_price', 'costPrice', 'avg_cost', 'avgCost'));
-    const price = num(pick(item, 'nominal_price', 'nominalPrice', 'last_price', 'price', 'market_price'));
-    let marketValue = num(pick(item, 'market_val', 'marketVal', 'market_value', 'marketValue'));
+    const price = num(pick(item, 'nominal_price', 'nominalPrice', 'last_price', 'price', 'cur_price', 'curPrice', 'market_price'));
+    let marketValue = num(pick(item, 'market_val', 'marketVal', 'market_value', 'marketValue', 'mv'));
     if (!marketValue && qty > 0 && price > 0) marketValue = qty * price;
-    let unrealizedPnl = numOrNull(pick(item, 'pl_val', 'plVal', 'unrealized_profit', 'unrealizedProfit'));
+    let unrealizedPnl = numOrNull(pick(item, 'pl_val', 'plVal', 'unrealized_profit', 'unrealizedProfit', 'profit'));
     if (unrealizedPnl === null && qty > 0 && price > 0 && costPrice > 0) {
       unrealizedPnl = side === 'SHORT' ? (costPrice - price) * qty : (price - costPrice) * qty;
     }
@@ -172,7 +173,7 @@ export function normalizePositions(raw) {
       price,
       marketValue,
       unrealizedPnl,
-      pnlRatio: numOrNull(pick(item, 'pl_ratio', 'plRatio', 'pnl_ratio', 'pnlRatio')),
+      pnlRatio: numOrNull(pick(item, 'pl_ratio', 'plRatio', 'pnl_ratio', 'pnlRatio', 'profit_ratio')),
     };
   });
 }
@@ -217,7 +218,7 @@ async function resolveAccount(bin) {
 function writeSnapshot(data) {
   try {
     mkdirSync(dataDir(), { recursive: true });
-    writeFileSync(snapshotFile(), JSON.stringify({ ...data, savedAt: new Date().toISOString() }, null, 2));
+    writeFileSync(snapshotFile(), `${JSON.stringify({ ...data, savedAt: new Date().toISOString() }, null, 2)}\n`);
   } catch {}
 }
 
@@ -235,11 +236,79 @@ function explain(err) {
   return detail.slice(0, 300);
 }
 
+function withMarket(symbol, market) {
+  const raw = String(symbol ?? '').trim();
+  if (!raw) return raw;
+  return raw.includes('.') ? raw : `${market}.${raw}`;
+}
+
+async function fetchViaMcp(market) {
+  const explicit = (process.env.MOOMOO_ACCOUNT_ID || '').trim();
+  const list = await callTool('sim_trade_account_list', {});
+  const accounts = unwrap(list).accounts ?? [];
+  const chosen =
+    accounts.find((item) => explicit && String(pick(item, 'account_id', 'accountId')) === explicit) ??
+    accounts.find((item) => Number(pick(item, 'market_id', 'marketId')) === 100);
+  if (!chosen) throw new Error(explicit ? `account ${explicit} not found` : 'no US paper trading account found');
+
+  const id = String(pick(chosen, 'account_id', 'accountId'));
+  const marketId = Number(pick(chosen, 'market_id', 'marketId') ?? 100);
+  accountCache = { id, market, title: String(pick(chosen, 'account_title', 'accountTitle') ?? '') };
+
+  const [fundsRaw, positionsRaw, ordersRaw] = await Promise.all([
+    callTool('sim_trade_cash_info', { acc_id: id }),
+    callTool('sim_trade_position_list', { acc_id: id, market: marketId }),
+    callTool('sim_trade_history_order_list', { acc_id: id, market: marketId, page_size: 100 }),
+  ]);
+
+  const positions = normalizePositions(positionsRaw)
+    .filter((position) => position.qty > 0)
+    .map((position) => ({
+      ...position,
+      symbol: withMarket(position.symbol, market),
+      // sim_trade_position_list reports profit_ratio in percent; the UI expects a fraction.
+      pnlRatio: position.pnlRatio == null ? null : position.pnlRatio / 100,
+    }));
+
+  const funds = normalizeFunds(fundsRaw);
+  if (funds.unrealizedPnl == null && positions.length) {
+    funds.unrealizedPnl = positions.reduce((sum, position) => sum + (Number(position.unrealizedPnl) || 0), 0);
+  }
+
+  return {
+    source: 'mcp',
+    fetchedAt: new Date().toISOString(),
+    account: {
+      id,
+      market,
+      title: accountCache.title || `${market} paper account`,
+    },
+    funds,
+    positions,
+    orders: normalizeOrders(ordersRaw)
+      .filter((order) => String(order.status) === '2')
+      .map((order) => ({ ...order, symbol: withMarket(order.symbol, market) })),
+  };
+}
+
 export async function fetchAccount() {
   const market = (process.env.MOOMOO_MARKET || 'US').trim().toUpperCase();
-  const bin = await resolveBinary();
+  const problems = [];
   lastCommandError = '';
 
+  if (mcpAvailable()) {
+    try {
+      const data = await fetchViaMcp(market);
+      writeSnapshot(data);
+      return data;
+    } catch (err) {
+      problems.push(`moomoo MCP: ${explain(err)}`);
+    }
+  } else if (String(process.env.MOOMOO_MCP || '').toLowerCase() !== 'off') {
+    problems.push('moomoo MCP not logged in — run npm run mcp-login');
+  }
+
+  const bin = await resolveBinary();
   if (bin) {
     try {
       const account = await resolveAccount(bin);
@@ -261,11 +330,13 @@ export async function fetchAccount() {
       writeSnapshot(data);
       return data;
     } catch (err) {
-      lastCommandError = explain(err);
+      problems.push(`moomoo CLI: ${explain(err)}`);
     }
   } else {
-    lastCommandError = 'moomoo CLI not found';
+    problems.push('moomoo CLI not found');
   }
+
+  lastCommandError = problems.join(' · ');
 
   const snapshot = readSnapshot();
   if (snapshot) {

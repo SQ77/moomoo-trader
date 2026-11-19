@@ -5,3 +5,4 @@ data/telegram-state.json
 _build/src/
 *.log
 .DS_Store
+data/.moomoo-mcp-tokens.json

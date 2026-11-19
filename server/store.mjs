@@ -31,7 +31,7 @@ export function readEquity() {
 
 export function appendEquity(account, minIntervalMs) {
   const equity = account?.funds?.totalAsset;
-  if (account?.source !== 'cli' || !(equity > 0)) return false;
+  if (!['cli', 'mcp'].includes(account?.source) || !(equity > 0)) return false;
   const series = readEquity();
   const last = series.at(-1);
   const now = Date.now();

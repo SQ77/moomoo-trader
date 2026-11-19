@@ -1,7 +1,6 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-19T01:26:00.000Z",
-  "note": "Live read via sim_trade_cash_info / sim_trade_position_list after the 2026-11-18 close (20:26 ET), so prices are the last/after-hours marks. realizedPnl is null because the API returns null at account level; XOM's closed position row carries -330.29 realized.",
+  "fetchedAt": "2026-11-19T01:42:55.368Z",
   "account": {
     "id": "5830038",
     "market": "US",
@@ -14,7 +13,7 @@
     "marketValue": 15947.52,
     "longValue": 15947.52,
     "shortValue": 0,
-    "unrealizedPnl": -394.482,
+    "unrealizedPnl": -394.48199999999997,
     "realizedPnl": null
   },
   "positions": [
@@ -27,7 +26,7 @@
       "price": 98.09,
       "marketValue": 7651.02,
       "unrealizedPnl": -103.116,
-      "pnlRatio": -0.0132982
+      "pnlRatio": -0.013298193377057095
     },
     {
       "symbol": "US.LLY",
@@ -38,9 +37,9 @@
       "price": 1382.75,
       "marketValue": 8296.5,
       "unrealizedPnl": -291.366,
-      "pnlRatio": -0.0339276
+      "pnlRatio": -0.033927636970581515
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-19T01:26:00.000Z"
+  "savedAt": "2026-11-19T01:42:55.370Z"
 }
