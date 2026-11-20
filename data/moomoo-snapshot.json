@@ -1,6 +1,6 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-20T01:09:42.978Z",
+  "fetchedAt": "2026-11-20T03:33:43.961Z",
   "account": {
     "id": "5830038",
     "market": "US",
@@ -13,32 +13,10 @@
     "marketValue": 24655.32,
     "longValue": 24655.32,
     "shortValue": 0,
-    "unrealizedPnl": -44.07000000000001,
+    "unrealizedPnl": -44.06999999999999,
     "realizedPnl": null
   },
   "positions": [
-    {
-      "symbol": "US.TJX",
-      "name": "TJX Companies",
-      "side": "LONG",
-      "qty": 35,
-      "costPrice": 140.166,
-      "price": 139.41,
-      "marketValue": 4879.35,
-      "unrealizedPnl": -26.46,
-      "pnlRatio": -0.005393604725825094
-    },
-    {
-      "symbol": "US.WMT",
-      "name": "Walmart",
-      "side": "LONG",
-      "qty": 39,
-      "costPrice": 125.98,
-      "price": 126.04,
-      "marketValue": 4915.56,
-      "unrealizedPnl": 2.34,
-      "pnlRatio": 0.00047626607397999675
-    },
     {
       "symbol": "US.TLT",
       "name": "iShares 20+ Year Treasury Bond ETF",
@@ -71,8 +49,30 @@
       "marketValue": 4932.09,
       "unrealizedPnl": -14.175,
       "pnlRatio": -0.002865798739048555
+    },
+    {
+      "symbol": "US.TJX",
+      "name": "TJX Companies",
+      "side": "LONG",
+      "qty": 35,
+      "costPrice": 140.166,
+      "price": 139.41,
+      "marketValue": 4879.35,
+      "unrealizedPnl": -26.46,
+      "pnlRatio": -0.005393604725825094
+    },
+    {
+      "symbol": "US.WMT",
+      "name": "Walmart",
+      "side": "LONG",
+      "qty": 39,
+      "costPrice": 125.98,
+      "price": 126.04,
+      "marketValue": 4915.56,
+      "unrealizedPnl": 2.34,
+      "pnlRatio": 0.00047626607397999675
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-20T01:09:42.984Z"
+  "savedAt": "2026-11-20T03:33:43.962Z"
 }

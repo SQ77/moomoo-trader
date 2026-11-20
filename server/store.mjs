@@ -6,6 +6,9 @@ const decisionsFile = () => dataFile('decisions.jsonl');
 
 const DECISION_STATUSES = new Set(['proposed', 'approved', 'rejected', 'executed', 'cancelled', 'skipped']);
 
+// Competition start NAV (2026-11-17 open); the account is scored from here, not from the first snapshot.
+const START_NAV = 100000;
+
 function readLines(file) {
   try {
     if (!existsSync(file)) return [];
@@ -104,7 +107,8 @@ export function appendDecision(input, { dedupe = false } = {}) {
 }
 
 function decisionKey(entry) {
-  return `${entry.ts}|${entry.symbol}|${entry.side}|${entry.status}|${entry.qty ?? ''}`;
+  const identity = `${entry.symbol}|${entry.side}|${entry.status}|${entry.qty ?? ''}|${entry.price ?? ''}`;
+  return entry.run_id ? `${entry.run_id}|${identity}` : `${entry.ts}|${identity}`;
 }
 
 function decisionKeyFromLine(line) {
@@ -112,7 +116,7 @@ function decisionKeyFromLine(line) {
     const parsed = JSON.parse(line);
     const ts = Date.parse(parsed.ts);
     if (!Number.isFinite(ts)) return '';
-    return decisionKey({ ts: new Date(ts).toISOString(), symbol: parsed.symbol || '', side: parsed.side || '', status: String(parsed.status || '').toLowerCase(), qty: parsed.qty });
+    return decisionKey({ ts: new Date(ts).toISOString(), symbol: parsed.symbol || '', side: parsed.side || '', status: String(parsed.status || '').toLowerCase(), qty: parsed.qty, price: parsed.price, run_id: parsed.run_id || '' });
   } catch {
     return '';
   }
@@ -137,14 +141,14 @@ export function buildMetrics(account, options = {}) {
   const funds = account.funds;
   const currentEquity = funds?.totalAsset > 0 ? funds.totalAsset : series.at(-1)?.equity ?? 0;
 
-  const baseline = series[0]?.equity ?? currentEquity;
+  const baseline = START_NAV;
   const todayKey = dayKey(new Date().toISOString(), tz);
   let dayBaseline = baseline;
   for (const point of series) {
     if (dayKey(point.ts, tz) !== todayKey) dayBaseline = point.equity;
   }
 
-  let peak = -Infinity;
+  let peak = baseline;
   let maxDrawdown = 0;
   const drawdown = series.map((point) => {
     peak = Math.max(peak, point.equity);
