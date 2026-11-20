@@ -213,6 +213,39 @@ async function main() {
     }, POLL_MS);
     return;
   }
+  if (has('serve')) {
+    if (!requireCredentials()) return;
+    const { createServer } = await import('node:http');
+    // The platform kills the process when traffic stops, so this is a web service
+    // that also polls: incoming requests keep it alive, and the seed on cold start
+    // stops a fresh container from replaying sessions already reported.
+    const status = { polled_at: null, last: null };
+    let busy = false;
+    const poll = async (seed) => {
+      if (busy) return;
+      busy = true;
+      try {
+        status.last = await pollOnce({ seed });
+        status.polled_at = new Date().toISOString();
+        if (status.last.sent) console.log(`${status.polled_at} sent ${status.last.sent} run report(s)`);
+      } catch (err) {
+        status.last = { error: err.message };
+        console.error(`${new Date().toISOString()} poll failed: ${err.message}`);
+      } finally {
+        busy = false;
+      }
+    };
+    const port = Number(process.env.PORT || 10000);
+    createServer((req, res) => {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ ok: true, at: new Date().toISOString(), poll: status }));
+    }).listen(port, '0.0.0.0', () => {
+      console.log(`serving on ${port}, polling every ${Math.round(POLL_MS / 1000)}s`);
+    });
+    await poll(true);
+    setInterval(() => poll(false), POLL_MS);
+    return;
+  }
   if (!requireCredentials()) return;
   console.log(JSON.stringify(await pollOnce({ seed: true })));
 }

@@ -99,6 +99,7 @@ Each message carries the run title, local ET start time, duration, credits, sess
 | --- | --- |
 | `npm run notify` | One pass; seeds state on first run so old sessions are not replayed |
 | `npm run notify -- --watch` | Seeds, then polls every `TELEGRAM_POLL_MS` |
+| `npm run notify -- --serve` | `--watch` plus an HTTP listener on `PORT` for hosts that stop idle services; request `<url>/` for status |
 | `npm run notify -- --dry-run` | Renders and prints; no send, no state write |
 | `npm run notify -- --test` | Single "notifier OK" message |
 | `npm run notify -- --session=<id>` | Force-send one session |
