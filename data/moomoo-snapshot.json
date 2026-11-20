@@ -1,45 +1,78 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-19T01:55:39.438Z",
+  "fetchedAt": "2026-11-20T01:09:42.978Z",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 99268.202,
-    "cash": 83320.682,
-    "buyingPower": 182588.884,
-    "marketValue": 15947.52,
-    "longValue": 15947.52,
+    "totalAsset": 98929.214,
+    "cash": 74273.894,
+    "buyingPower": 173203.108,
+    "marketValue": 24655.32,
+    "longValue": 24655.32,
     "shortValue": 0,
-    "unrealizedPnl": -394.48199999999997,
+    "unrealizedPnl": -44.07000000000001,
     "realizedPnl": null
   },
   "positions": [
     {
-      "symbol": "US.KO",
-      "name": "Coca-Cola",
+      "symbol": "US.TJX",
+      "name": "TJX Companies",
       "side": "LONG",
-      "qty": 78,
-      "costPrice": 99.412,
-      "price": 98.09,
-      "marketValue": 7651.02,
-      "unrealizedPnl": -103.116,
-      "pnlRatio": -0.013298193377057095
+      "qty": 35,
+      "costPrice": 140.166,
+      "price": 139.41,
+      "marketValue": 4879.35,
+      "unrealizedPnl": -26.46,
+      "pnlRatio": -0.005393604725825094
     },
     {
-      "symbol": "US.LLY",
-      "name": "Eli Lilly and Co",
+      "symbol": "US.WMT",
+      "name": "Walmart",
       "side": "LONG",
-      "qty": 6,
-      "costPrice": 1431.311,
-      "price": 1382.75,
-      "marketValue": 8296.5,
-      "unrealizedPnl": -291.366,
-      "pnlRatio": -0.033927636970581515
+      "qty": 39,
+      "costPrice": 125.98,
+      "price": 126.04,
+      "marketValue": 4915.56,
+      "unrealizedPnl": 2.34,
+      "pnlRatio": 0.00047626607397999675
+    },
+    {
+      "symbol": "US.TLT",
+      "name": "iShares 20+ Year Treasury Bond ETF",
+      "side": "LONG",
+      "qty": 62,
+      "costPrice": 80.235,
+      "price": 80.35,
+      "marketValue": 4981.7,
+      "unrealizedPnl": 7.13,
+      "pnlRatio": 0.0014332897114725492
+    },
+    {
+      "symbol": "US.XLF",
+      "name": "Financial Select Sector SPDR Fund",
+      "side": "LONG",
+      "qty": 89,
+      "costPrice": 55.72500000000001,
+      "price": 55.58,
+      "marketValue": 4946.62,
+      "unrealizedPnl": -12.905,
+      "pnlRatio": -0.002602063705697622
+    },
+    {
+      "symbol": "US.XLE",
+      "name": "Energy Select Sector SPDR Fund",
+      "side": "LONG",
+      "qty": 81,
+      "costPrice": 61.06499999999999,
+      "price": 60.89,
+      "marketValue": 4932.09,
+      "unrealizedPnl": -14.175,
+      "pnlRatio": -0.002865798739048555
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-19T01:55:39.439Z"
+  "savedAt": "2026-11-20T01:09:42.984Z"
 }
