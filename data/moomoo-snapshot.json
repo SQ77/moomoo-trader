@@ -1,54 +1,32 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-20T03:33:43.961Z",
+  "fetchedAt": "2026-11-21T01:22:59.799Z",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 98929.214,
-    "cash": 74273.894,
-    "buyingPower": 173203.108,
-    "marketValue": 24655.32,
-    "longValue": 24655.32,
+    "totalAsset": 100854.488,
+    "cash": 86076.428,
+    "buyingPower": 186930.916,
+    "marketValue": 14778.06,
+    "longValue": 14778.06,
     "shortValue": 0,
-    "unrealizedPnl": -44.06999999999999,
+    "unrealizedPnl": 3.612000000000009,
     "realizedPnl": null
   },
   "positions": [
-    {
-      "symbol": "US.TLT",
-      "name": "iShares 20+ Year Treasury Bond ETF",
-      "side": "LONG",
-      "qty": 62,
-      "costPrice": 80.235,
-      "price": 80.35,
-      "marketValue": 4981.7,
-      "unrealizedPnl": 7.13,
-      "pnlRatio": 0.0014332897114725492
-    },
-    {
-      "symbol": "US.XLF",
-      "name": "Financial Select Sector SPDR Fund",
-      "side": "LONG",
-      "qty": 89,
-      "costPrice": 55.72500000000001,
-      "price": 55.58,
-      "marketValue": 4946.62,
-      "unrealizedPnl": -12.905,
-      "pnlRatio": -0.002602063705697622
-    },
     {
       "symbol": "US.XLE",
       "name": "Energy Select Sector SPDR Fund",
       "side": "LONG",
       "qty": 81,
-      "costPrice": 61.06499999999999,
-      "price": 60.89,
-      "marketValue": 4932.09,
-      "unrealizedPnl": -14.175,
-      "pnlRatio": -0.002865798739048555
+      "costPrice": 61.178,
+      "price": 60.51,
+      "marketValue": 4901.31,
+      "unrealizedPnl": -54.108,
+      "pnlRatio": -0.01091895779528589
     },
     {
       "symbol": "US.TJX",
@@ -56,10 +34,10 @@
       "side": "LONG",
       "qty": 35,
       "costPrice": 140.166,
-      "price": 139.41,
-      "marketValue": 4879.35,
-      "unrealizedPnl": -26.46,
-      "pnlRatio": -0.005393604725825094
+      "price": 139.62,
+      "marketValue": 4886.7,
+      "unrealizedPnl": -19.11,
+      "pnlRatio": -0.0038953811908736787
     },
     {
       "symbol": "US.WMT",
@@ -67,12 +45,12 @@
       "side": "LONG",
       "qty": 39,
       "costPrice": 125.98,
-      "price": 126.04,
-      "marketValue": 4915.56,
-      "unrealizedPnl": 2.34,
-      "pnlRatio": 0.00047626607397999675
+      "price": 127.95,
+      "marketValue": 4990.05,
+      "unrealizedPnl": 76.83,
+      "pnlRatio": 0.01563740276234323
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-20T03:33:43.962Z"
+  "savedAt": "2026-11-21T01:22:59.804Z"
 }
