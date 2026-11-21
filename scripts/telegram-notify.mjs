@@ -236,9 +236,23 @@ async function main() {
       }
     };
     const port = Number(process.env.PORT || 10000);
+    // The uptime ping only needs a 200. A fixed small body with an explicit
+    // Content-Length keeps cron services from aborting on chunked responses.
+    const respond = (res, type, body) => {
+      res.writeHead(200, {
+        'content-type': type,
+        'content-length': Buffer.byteLength(body),
+        'cache-control': 'no-store',
+        connection: 'close',
+      });
+      res.end(body);
+    };
     createServer((req, res) => {
-      res.writeHead(200, { 'content-type': 'application/json' });
-      res.end(JSON.stringify({ ok: true, at: new Date().toISOString(), poll: status }));
+      if (req.url.split('?')[0] === '/status') {
+        respond(res, 'application/json', JSON.stringify({ ok: true, at: new Date().toISOString(), poll: status }));
+        return;
+      }
+      respond(res, 'text/plain', 'ok');
     }).listen(port, '0.0.0.0', () => {
       console.log(`serving on ${port}, polling every ${Math.round(POLL_MS / 1000)}s`);
     });
