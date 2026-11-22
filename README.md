@@ -126,5 +126,5 @@ AGENTS.md     cloud agent record: prompt, config, schedule, change log, evaluati
 
 - Read-only by design: the dashboard never places, changes or cancels orders.
 - No automated test suite; the five evaluation prompts in `AGENTS.md` are the regression check.
-- Multi-agent orchestration (coordinator plus researcher/auditor/executor children) is not enabled; one agent performs all roles in a single session.
+- Two-agent shape: the scheduled trader holds every trading permission and consults one read-only **shadow auditor** child whose verdict is advisory. The auditor has not yet been runtime-tested, so it does not yet own the red-team pass — see `docs/multi-agent-architecture.md` §6-§7.
 - Account figures are only as fresh as the last CLI poll or snapshot write.

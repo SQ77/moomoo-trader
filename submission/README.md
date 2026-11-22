@@ -82,7 +82,8 @@ Expected at the time of writing: `318 { rejected: 81, proposed: 38, approved: 25
 
 ## Known gaps to state honestly in the deck
 
-- The **multi-agent roster** (researcher / risk-auditor / executor) was built and least-privilege tool policies were applied, but it was **not wired** into the production schedule. The live path is one agent performing all three roles under an adversarial prompt. Design: `docs/multi-agent-architecture.md`.
+- The **shadow auditor** — an isolated, default-deny read-only child agent — is wired into the production template as an advisory pre-trade checkpoint, but **its runtime has not been exercised**: no paid session was authorized, so delegation, bounded waiting and verdict quality are unverified. The live risk authority is still the single agent's own red-team pass and printed gate. Design and promotion plan: `docs/multi-agent-architecture.md`.
+- An earlier three-child roster (researcher / risk-auditor / executor) was built with least-privilege tool policies and then **retired**; the researcher and executor remain as unused Managed agents. Why: `docs/multi-agent-architecture.md` §8.
 - **Equity geometry** still uses the 10-day ADR band; only contract legs moved to the premium ladder (r30). A knife-edge ADR test on an equity candidate can still demote a sound idea.
 - **Evaluation prompts p2, p4 and p6** are not captured against the final prompt (p2/p4 need a live session and explicit consent; p6 needs a live N=2 fixture).
 - **Credits**: the Cloud Agent cost is visible to the organisers; the deck does not claim a cost advantage. The busiest day (14 fires) consumed ~162 credits.

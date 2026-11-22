@@ -9,7 +9,6 @@ assert(args.every((arg) => ['--check-live', '--diff'].includes(arg)), 'Draft onl
 const root = resolve(import.meta.dirname, '..');
 const sourcePath = resolve(root, 'data/prompt/v24-system.txt');
 const outputPath = resolve(root, 'data/prompt/v25-system.txt');
-const diffPath = resolve(root, 'data/prompt/v24-v25.diff');
 const src = readFileSync(sourcePath, 'utf8');
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
 assert.equal(sha256(src), '49e2721d6ba868f115d852375989a6fd5f41f345c05ac984d89bba89a869cd37', 'The v24 baseline changed; review it before rebuilding.');
@@ -379,9 +378,8 @@ if (args.includes('--check-live')) {
 writeFileSync(outputPath, text);
 const diff = spawnSync('git', ['--no-pager', 'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--', 'data/prompt/v24-system.txt', 'data/prompt/v25-system.txt'], { cwd: root, encoding: 'utf8', maxBuffer: 2 * 1024 * 1024 });
 assert(!diff.error && [0, 1].includes(diff.status), diff.error?.message || diff.stderr || 'Could not generate the local diff.');
-writeFileSync(diffPath, diff.stdout);
 console.log(`Draft only: ${src.length} -> ${text.length} characters (${((1 - text.length / src.length) * 100).toFixed(1)}% shorter).`);
 console.log(`Checks: ${edits.length} assert-once block replacements, ${required.length} control assertions, ${forbidden.length} stale-conflict exclusions, eight stages.`);
 console.table(edits.map(({ name, from, to }) => ({ section: name, before: from.length, after: to.length, delta: to.length - from.length })));
-console.log(`Prompt: ${outputPath}\nFull diff: ${diffPath}\nNo cloud write, schedule change, AGENTS.md sync, eval session or order was performed.`);
+console.log(`Prompt: ${outputPath}\nPass --diff for the full diff on stdout; it is not saved.\nNo cloud write, schedule change, AGENTS.md sync, eval session or order was performed.`);
 if (args.includes('--diff')) process.stdout.write(diff.stdout);

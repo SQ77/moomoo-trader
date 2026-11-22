@@ -102,7 +102,6 @@ async function main() {
   const sourcePath = resolve(root, 'data/prompt/v25-system.txt');
   const outputPath = resolve(root, 'data/prompt/v26-shadow-system.txt');
   const updatePath = resolve(root, 'data/prompt/shadow-wiring-update.json');
-  const diffPath = resolve(root, 'data/prompt/v25-v26-shadow.diff');
   const policy = readFileSync(sourcePath, 'utf8');
   const update = buildWiring(policy);
   if (args.includes('--check-live')) {
@@ -118,15 +117,13 @@ async function main() {
     console.log(JSON.stringify({ baseline_verified_at: new Date().toISOString(), trader_updated_at: trader.updated_at, shadow_updated_at: shadow.updated_at }));
   }
   if (args.includes('--write')) {
-    writeFileSync(outputPath, update.system, { flag: 'wx' });
-    writeFileSync(updatePath, `${JSON.stringify(update, null, 2)}\n`, { flag: 'wx' });
-    const diff = spawnSync('git', ['diff', '--no-index', '--', sourcePath, outputPath], { encoding: 'utf8' });
-    assert.equal(diff.status, 1, diff.stderr || 'Expected an insertion-only diff');
-    writeFileSync(diffPath, diff.stdout, { flag: 'wx' });
+    assert.equal(readFileSync(outputPath, 'utf8'), update.system, 'The applied draft differs from the generator; review before rewriting.');
+    writeFileSync(updatePath, `${JSON.stringify(update, null, 2)}\n`);
   }
   if (args.includes('--diff')) {
-    assert.equal(readFileSync(outputPath, 'utf8'), update.system, 'Saved draft differs from the generator');
-    process.stdout.write(readFileSync(diffPath, 'utf8'));
+    const diff = spawnSync('git', ['--no-pager', 'diff', '--no-index', '--no-ext-diff', '--no-textconv', '--', 'data/prompt/v25-system.txt', 'data/prompt/v26-shadow-system.txt'], { cwd: root, encoding: 'utf8', maxBuffer: 4 * 1024 * 1024 });
+    assert(!diff.error && [0, 1].includes(diff.status), diff.error?.message || diff.stderr || 'Could not generate the local diff.');
+    process.stdout.write(diff.stdout);
   }
   console.log(JSON.stringify({ policy_sha256: POLICY_HASH, draft_sha256: hash(update.system), old_length: policy.length, new_length: update.system.length, added_characters: update.system.length - policy.length, changed_fields: ['system', 'multiagent'], cloud_changed: false, session_started: false, active_record_changed: false }));
 }
