@@ -13,6 +13,8 @@
     "decision": "node scripts/append-decision.mjs",
     "sync": "node scripts/sync-decisions.mjs",
     "mcp-login": "node scripts/mcp-login.mjs",
-    "notify": "node scripts/telegram-notify.mjs"
+    "notify": "node scripts/telegram-notify.mjs",
+    "audit": "node scripts/shadow-auditor.mjs",
+    "test:audit": "node --test scripts/shadow-auditor.test.mjs"
   }
 }

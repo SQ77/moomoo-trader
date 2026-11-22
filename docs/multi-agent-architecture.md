@@ -1,16 +1,33 @@
-# Multi-agent architecture — draft v0.1
+# Multi-agent architecture — shadow deployment and draft v0.1
 
-Status: **Tier 1 roster built 2026-11-18T09:32–09:33Z, not wired.** The three children exist as standalone agents; the coordinator is still version 12 with `multiagent: null` and its one hourly schedule, unchanged and undisrupted.
+Status as of 2026-11-22: **advisory pre-trade shadow wiring is deployed; runtime behavior is untested.** The coordinator is version 30 with the reviewed v26 prompt and a single Forward child template, **Moomoo Shadow Auditor** (`tmpl_e5c7ff8fda4bb814c2f9aa2b`). Production stage 4, trading permissions, every v25 risk rule and the existing 30-minute schedule are unchanged.
 
 | Role | Agent | Version |
 | --- | --- | --- |
 | Researcher | `agent_00vutd5d1ejnkjuwf9yb` — `moomoo-researcher` | 1 |
-| Risk auditor | `agent_00vutf1qmw1z4d4thbsv` — `moomoo-risk-auditor` | 1 |
+| Shadow risk auditor | `agent_00vutf1qmw1z4d4thbsv` — `moomoo-risk-auditor` | 2 |
 | Executor | `agent_00vutfaxdgetc0zyxivd` — `moomoo-executor` | 1 |
 
-Built as specified in §4.1: read-only children have the three order tools disabled by name; the executor holds `sim_trade_input_order` and `sim_trade_cancel_order` only, with no built-in tools and `sim_trade_modify_order` disabled. None has run yet, and nothing delegates to them until rollout step 3 (§10) is executed deliberately. Open gaps: the moomoo OAuth vault binding is unverified (`create_agent` exposes no vault field), and order-mutating tool names outside the three deny entries are unenumerated — see §11.
+The initial on-demand Managed Session remains available, but production now has one advisory child checkpoint. The trader prints its independent red-team verdicts and basket gate first, sends one neutral batch of up to three original candidates (including rejected ones), then refreshes its own account/quotes/gate before any entry or extension. The auditor receives trade parameters and neutral edge facts, not a thesis or prior verdict, and returns advisory KILL/SHRINK/PASS. Shadow output cannot authorize, veto or resize a trade; the trader must independently verify any reported factual rule violation under existing rules. Required exits bypass the checkpoint. Historical source runs remain current-state re-evaluations, not proof about a past trade.
 
-Decision still open: whether to wire the coordinator before the competition window closes on 2026-11-28. Recommendation at the end.
+Auditor v2 was applied at 2026-11-22T06:03:30.686001Z and read back exactly. It uses the SHA-pinned production v25 rules, with a shadow-only wrapper, default-deny MCP permissions and 23 named reads; all built-ins are disabled except Read for its bound skills. Its `auto` model, moomoo MCP and two pinned skills are unchanged. The researcher/executor remain the original unused v1 configuration described below; their tool-permission gaps are not repaired by this auditor-only change.
+
+UI template: **Moomoo Shadow Auditor** (`tmpl_e5c7ff8fda4bb814c2f9aa2b`), created 2026-11-22T06:20:41Z on separate user approval. This Forward template copies Managed auditor v2 exactly for system/tools/description, model and skill pins, with the existing environment and vault attached; it is not linked to the Managed agent for automatic updates. Read-back and the active template list confirm creation. Scheduling capability is disabled, and no session/schedule was started when this template was created. The local sync/Telegram filter excludes this template ID regardless of session title or metadata; the hosted notifier has not been redeployed. The helper below remains the Managed-session path; UI/Forward sessions use this template and the same neutral brief.
+
+Wiring (r34): the production template update succeeded at 2026-11-22T06:57:49Z, changing only `system` and `multiagent`. The Forward roster uses `{type: "agent", template_id: "tmpl_e5c7ff8fda4bb814c2f9aa2b", name: "shadow-auditor"}`; QCA resolves this to compiled child `agent_00w8m34rhoruocl1oujh`, observed v1, referenced as `version: "latest"`. It is not a numeric pin to the standalone Managed auditor v2. Future changes to the shadow template affect future child snapshots and require deliberate review. Child configuration read-back confirms `auto`, the two skill pins, default-deny tools with 23 named reads, and no child delegation. The full trader prompt matches [`../data/prompt/v26-shadow-system.txt`](../data/prompt/v26-shadow-system.txt), 28,226 characters, SHA-256 `6ea0678ad88b4bf489884eba39c6e91f66756ba3344c98107562d2ac4d1fe619`; removing the three orchestration insertions restores v25 byte-for-byte. The shadow template and entire schedule were unchanged across the write.
+
+The checkpoint requires nonblocking launch and bounded waiting, requesting at most 90 seconds or the shorter market/run deadline; when the runtime cannot express that, it must skip optional delegation. A wait timeout does not cancel the child and may delay whole-session idle. There are no retries, persuasion loops or extra schedules. Later recycled candidates remain eligible for normal production processing but are not covered by another shadow audit. Comparison objects and cross-thread messages are excluded from decision ingestion; automatic Telegram delivery requires whole-session completion, not child idle, pending tool confirmation or truncated pagination.
+
+Local operation:
+- `npm run test:audit`: 22 static/unit tests, no cloud calls or paid runs.
+- `node scripts/shadow-wiring.mjs`: reproduces the approved wiring in memory. Its saved update and diff are now applied; `--check-live` checks the old unwired v25 baseline and intentionally fails after deployment, rather than authorizing a replay.
+- `npm run audit -- build --version=<current>`: prepares an auditor-only update; does not apply it. The applied payload is [`../data/prompt/shadow-auditor-v1-update.json`](../data/prompt/shadow-auditor-v1-update.json).
+- `npm run audit -- prepare --brief=data/prompt/shadow-audit-account-check.json --version=2`: prepares native QCA session/message arguments for an empty-candidate account check, without launching it. For candidate audits use a fresh neutral JSON brief validated by [`../scripts/shadow-auditor.mjs`](../scripts/shadow-auditor.mjs). Read back the deployed configuration before running, pin its verified version, and send the generated message through QCA only after session creation. `vault_ids` attaches the existing moomoo credential at session creation; no new template or schedule is needed.
+- Runs are tagged `shadow_audit`/`eval` and excluded from trading decision sync and Telegram. Outside 14:00–00:00 UTC, obtain explicit cost consent before using `--allow-peak`; the helper only prepares payloads in either case.
+
+**Behavioral verification is pending:** the user approved applying the wiring, not a paid smoke test. No session or child execution was started during deployment. Static checks and configuration read-back prove the roster is configured, not that runtime delegation, bounded waiting, vault access, permission enforcement or market-open verdict behavior works. If the required wait facilities are absent, the prompt instructs the trader to skip the optional audit. Extra credits and latency are unmeasured.
+
+The sections below preserve the original 2026-11-18 full-migration proposal, including its historical v12/hourly baseline and recommendations. They are not the active deployment or authorization to replace production; the current decision is shadow-only. See [`../AGENTS.md`](../AGENTS.md) for the active record.
 
 ## What the participant handbook recommends
 

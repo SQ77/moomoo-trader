@@ -4,7 +4,7 @@ import { loadEnv } from '../server/env.mjs';
 
 loadEnv(resolve(import.meta.dirname, '..', '.env'));
 
-const { forwardGet, readSessionMessages, extractDecisions, isEvalSession } = await import('../server/cloudsync.mjs');
+const { forwardGet, readSessionMessages, extractDecisions, isEvalSession, isShadowAuditSession } = await import('../server/cloudsync.mjs');
 const { dataDir, dataFile } = await import('../server/paths.mjs');
 const { formatEt, escapeHtml } = await import('../server/telegram-format.mjs');
 
@@ -41,11 +41,9 @@ function writeState(state) {
 }
 
 const FINISHED = new Set(['idle', 'completed', 'failed', 'error']);
-const COMPLETE_EVENT = new Set(['session.status_idle', 'session.thread_status_idle', 'session.status_completed']);
 
-// Eval and maintenance sessions are not runs; they never belong in the channel.
 const AUX_TITLE = /^\s*maintenance\b/i;
-const isAux = (session) => isEvalSession(session) || AUX_TITLE.test(String(session?.title ?? ''));
+const isAux = (session) => isEvalSession(session) || isShadowAuditSession(session) || AUX_TITLE.test(String(session?.title ?? ''));
 
 // A run emits short progress notes between tool calls; only its decision lines matter here.
 const money = (value) => {
@@ -135,10 +133,9 @@ async function pollOnce({ dryRun = false, seed = false, markAll = false, only = 
       skipped += 1;
       continue;
     }
-    const { messages, lastType } = await readSessionMessages(session.id).catch(() => ({ messages: [], lastType: '' }));
-    // A scheduled session is listed before it starts and its event stream lags the
-    // status flip, so wait for the idle marker before treating a run as complete.
-    if (!only && !COMPLETE_EVENT.has(lastType)) {
+    const { messages, complete } = await readSessionMessages(session.id).catch(() => ({ messages: [], complete: false }));
+    // Child-thread idle and pending tool confirmations do not mean the run is finished.
+    if (!only && !complete) {
       deferred += 1;
       continue;
     }

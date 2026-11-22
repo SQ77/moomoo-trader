@@ -4,6 +4,12 @@ const STATUSES = new Set(['proposed', 'approved', 'rejected', 'executed', 'cance
 
 const EVAL_TITLE = /^\s*eval\b/i;
 
+export function isShadowAuditSession(session) {
+  return session?.template?.id === 'tmpl_e5c7ff8fda4bb814c2f9aa2b'
+    || /^\s*shadow[ -]audit\b/i.test(String(session?.title ?? ''))
+    || Object.hasOwn(session?.metadata ?? {}, 'shadow_audit');
+}
+
 export function isEvalSession(session) {
   const metadata = session?.metadata;
   if (metadata && typeof metadata === 'object' && 'eval' in metadata) return true;
@@ -60,6 +66,7 @@ export function extractDecisions(text) {
       continue;
     }
     if (!parsed || typeof parsed !== 'object') continue;
+    if (parsed.mode === 'shadow' || parsed.kind === 'shadow_comparison' || parsed.order_authority === false) continue;
     if (!STATUSES.has(String(parsed.status ?? '').toLowerCase())) continue;
     if (!parsed.symbol && !parsed.side) continue;
     found.push(parsed);
@@ -70,19 +77,28 @@ export function extractDecisions(text) {
 export async function readSessionMessages(id) {
   const messages = [];
   let lastType = '';
+  let lastEvent = null;
+  let hasMore = true;
   let after = null;
   for (let page = 0; page < 20; page += 1) {
     const body = await getJson(`/sessions/${id}/events?limit=100${after ? `&after_id=${after}` : ''}`);
     for (const event of body?.data ?? []) {
-      if (event?.type) lastType = String(event.type);
+      if (event?.type) {
+        lastType = String(event.type);
+        lastEvent = event;
+      }
       if (event?.type !== 'agent.message') continue;
       const text = Array.isArray(event.content) ? event.content.map((part) => part?.text ?? '').join('\n') : '';
       if (text.trim()) messages.push(text.trim());
     }
-    if (!body?.has_more || !body?.last_id) break;
+    hasMore = Boolean(body?.has_more);
+    if (!hasMore || !body?.last_id) break;
     after = body.last_id;
   }
-  return { messages, lastType };
+  const complete = !hasMore
+    && ['session.status_idle', 'session.status_completed'].includes(lastType)
+    && lastEvent?.stop_reason?.type !== 'requires_action';
+  return { messages, lastType, complete };
 }
 
 async function sessionMessages(id) {
@@ -104,7 +120,12 @@ export async function syncCloudDecisions({ sessions = 10 } = {}) {
   let duplicates = 0;
   let scanned = 0;
   let skippedEvals = 0;
+  let skippedShadowAudits = 0;
   for (const session of list?.data ?? []) {
+    if (isShadowAuditSession(session)) {
+      skippedShadowAudits += 1;
+      continue;
+    }
     if (isEvalSession(session)) {
       skippedEvals += 1;
       continue;
@@ -144,5 +165,5 @@ export async function syncCloudDecisions({ sessions = 10 } = {}) {
       }
     }
   }
-  return { configured: true, scanned, appended, duplicates, skippedEvals, error: '' };
+  return { configured: true, scanned, appended, duplicates, skippedEvals, skippedShadowAudits, error: '' };
 }
