@@ -9,9 +9,9 @@ The direction of travel is stated in §7: once the auditor is verified working, 
 | Moomoo Paper Trader (coordinator) | template `tmpl_fb5363b4153e15ff356ee5f7` → agent `agent_00vob6ngngdmop6so9vt` | 30 (prompt v26) | ledger, calendar, research, production red team, gate, execution, log, report | `sim_trade_input_order`, `sim_trade_cancel_order` |
 | Moomoo Shadow Auditor (child) | template `tmpl_e5c7ff8fda4bb814c2f9aa2b` → compiled child `agent_00w8m34rhoruocl1oujh` (observed v1, referenced `version: "latest"`) | follows template | independent, advisory KILL/SHRINK/PASS on up to three candidates per run | none — MCP defaults to `always_deny` with 23 named reads |
 
-The Managed agent `agent_00vutf1qmw1z4d4thbsv` (v2) is the auditor's configuration twin: identical system, tools, model and skill pins, used for the on-demand Managed-session path (`npm run audit -- prepare …`). It is not linked to the Forward template, so a change to one must be applied to the other deliberately.
+The Managed agent `agent_00vutf1qmw1z4d4thbsv` (v2) was the auditor's configuration twin for the on-demand Managed-session path. **Archived 2026-11-23T03:52:14Z** (r36): the Forward template above is now the only shadow-auditor resource, so there is no Managed↔Forward copy to keep aligned. On-demand audits run through the UI template or `create_forward_session` with identity `idn_85280ef091e4877c68c842af` and the same neutral brief.
 
-Auditor configuration, in short: `auto` model; moomoo MCP `https://mcp.moomoo.com/mcp`; skills `moomoo-quote` and `moomoo-unusual-derivatives-activity` at their pinned numeric versions; built-ins disabled except `Read` (for its own skill instructions); 23 allowlisted account/market/news reads; no schedule; no delegation of its own. Full text: [`../data/prompt/shadow-auditor-v1-update.json`](../data/prompt/shadow-auditor-v1-update.json), 24,598 characters, SHA-256 `d80296afdee957b59eaf09a9f4cf4332fb59720868d1c1b945056a74a9e6b8c9`.
+Auditor configuration, in short: `efficient` model; moomoo MCP `https://mcp.moomoo.com/mcp`; skills `moomoo-quote` and `moomoo-unusual-derivatives-activity` at their pinned numeric versions; built-ins disabled except `Read` (for its own skill instructions); 23 allowlisted account/market/news reads; no schedule; no delegation of its own. Full text: [`../data/prompt/shadow-auditor-v1-update.json`](../data/prompt/shadow-auditor-v1-update.json), 24,598 characters, SHA-256 `d80296afdee957b59eaf09a9f4cf4332fb59720868d1c1b945056a74a9e6b8c9`.
 
 Coordinator prompt: [`../data/prompt/v26-shadow-system.txt`](../data/prompt/v26-shadow-system.txt), 28,226 characters, SHA-256 `6ea0678ad88b4bf489884eba39c6e91f66756ba3344c98107562d2ac4d1fe619`. Strip the three shadow orchestration blocks and the text is v25 byte-for-byte (SHA-256 `4f6e66be96b23545035144d47068de778105d865781053034f64e151c2f2f3de`), which is the policy hash the auditor pins. Trading rules, caps and the schedule are unchanged by this architecture.
 
@@ -160,7 +160,7 @@ Only after §6. The change moves the adversarial pass from the coordinator into 
 
 ## 8. Retired: the three-child roster
 
-The original v0.1 draft proposed coordinator + researcher + risk auditor + executor, with the executor as the only agent holding order tools. Two Managed agents from that build still exist and are unused: `moomoo-researcher` `agent_00vutd5d1ejnkjuwf9yb` v1 and `moomoo-executor` `agent_00vutfaxdgetc0zyxivd` v1. They are not in the coordinator roster, not scheduled, and not part of this design; deleting or archiving them is a separate decision.
+The original v0.1 draft proposed coordinator + researcher + risk auditor + executor, with the executor as the only agent holding order tools. Two Managed agents from that build — `moomoo-researcher` `agent_00vutd5d1ejnkjuwf9yb` v1 and `moomoo-executor` `agent_00vutfaxdgetc0zyxivd` v1 — were never in the coordinator roster, never scheduled and not part of this design. **Both were archived on 2026-11-23 (r36)** together with the auditor's Managed twin; archiving is all QCA offers, since agents cannot be deleted, so both records still read with `include_archived`.
 
 Why the split is not on the roadmap:
 
@@ -176,8 +176,8 @@ The handbook's three-role structure is still satisfied in substance: research, a
 | Command | What it does |
 | --- | --- |
 | `npm run test:audit` | 22 static/unit tests for the auditor config, brief validation, wiring, and the sync/notification filters. No cloud calls, no paid runs |
-| `npm run audit -- build --version=<n>` | Regenerates the auditor update payload from the SHA-pinned v25 policy. Fails if the policy changed. Does not apply |
-| `npm run audit -- prepare --brief=<file> --version=<n>` | Prepares QCA `create_session` + `send_session_events` arguments for a Managed on-demand audit. Does not run them |
+| `npm run audit -- build --version=<n>` | Regenerates the auditor update payload from the SHA-pinned v25 policy. Fails if the policy changed. Does not apply. Since r36 there is no Managed agent left to apply it to — the Forward template carries the same text |
+| `npm run audit -- prepare --brief=<file> --version=<n>` | **Retired (r36).** Prepared QCA `create_session` + `send_session_events` arguments pinned to the now-archived Managed auditor; use the shadow template in the Cloud UI or `create_forward_session` with identity `idn_85280ef091e4877c68c842af`. `validateBrief` still checks that a brief is blind |
 | `node scripts/shadow-wiring.mjs --diff` | Prints the v25 → v26 orchestration diff on stdout; nothing is written |
 | `node scripts/shadow-wiring.mjs --check-live` | Read-only preflight for the **pre-wiring** baseline (v25 system, `multiagent: null`). It now fails by design, since that state is superseded |
 
