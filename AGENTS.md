@@ -6,11 +6,11 @@ Updates replace the active cloud configuration, so this file is the source of re
 ## Cloud configuration
 
 <!--
-Retrieved at (UTC): 2026-11-25T02:15:19Z
+Retrieved at (UTC): 2026-11-25T06:47Z
 Agent ID: agent_00vob6ngngdmop6so9vt
-Cloud version: 38
-Local revision: r41
-Change summary: documentation-only field repaired. One template write carrying only `description` (idempotency_key `r41-template-description-envelope`), replacing the "$50k cash floor and $50k deployment cap" wording that had been stale since r38 with "$35k cash floor and $65k deployment cap". Template `updated_at` 2026-11-25T10:15:19+08:00; agent v37 → v38 (`updated_at` 2026-11-25T02:15:19.82359Z). `system` unchanged at 25,996 chars (v30), model `efficient`, 8 skill pins, moomoo MCP, vault, environment, built-ins, `multiagent: null`, schedule capability and the whole schedule (cron `15,45 9-15 * * 1-5`, `stop_at` 2026-11-28T00:00Z, v15 wrapper byte-checked) all re-read unchanged. No rule, cap or order changed; no eval required.
+Cloud version: 39
+Local revision: r42
+Change summary: MCP failure triage and two fixes. One template write carrying only `system` (no classifier block on the first attempt), three asserted-unique replacements v30 → v31 (25,996 → 27,023 chars, SHA-256 `f12b5f569d7ea6c08adbe3cbd0158ffd1a7483d201bca0d1b5186b9ca7f38da8`): a refused tool call must be re-issued once with the bare name before any stage may report a failure, the same rule extends to every stage and confines skip lines, reports and notes for later runs to bare names, and "no data" is now available only for a read that failed on its bare name. Template `updated_at` 2026-11-25T14:46:43+08:00; agent v38 → v39 (`updated_at` 2026-11-25T06:46:43.317947Z). 8 skill pins, moomoo MCP, vault, environment, built-ins, model `efficient`, `multiagent: null`, description (r41 text) and the whole schedule (cron `15,45 9-15 * * 1-5`, `stop_at` 2026-11-28T00:00Z, v15 wrapper byte-checked) re-read unchanged. Fix 2 ran maintenance session `sess_00wje49sdfwn46x25o7b` to rewrite the cloud awareness outage notes to bare names. Follow-up in the same revision: eval p1 against v39 captured in [`evals/runs/2026-11-25-prompt-v39-efficient`](evals/runs/2026-11-25-prompt-v39-efficient/README.md) — figures exact to the cent against an independent Desktop read, zero mutating calls, the envelope check now prints where `N` still does not, and no call was refused, so the retry clause is uncontradicted rather than proven. No trading rule, cap or order changed.
 -->
 
 | Field | Value |
