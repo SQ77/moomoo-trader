@@ -17,7 +17,7 @@ The participant handbook and its T&Cs require, in this order of specificity:
 | File | Purpose |
 | --- | --- |
 | [`deck-draft.md`](deck-draft.md) | 14-slide deck draft with speaker notes and a fact-base appendix. This is the master narrative and the source of record; every PPTX figure traces to it. Current through the 25 Nov close (Appendix A reads, 602-line decision log, r42). |
-| [`moomoo-paper-trader.pptx`](moomoo-paper-trader.pptx) | The rendered deck: **12 slides**, 16:9 (1280×720 canvas), generated from `deck-draft.md`, **speaker notes embedded on all 12 slides**, layout-audited clean. Slide map below; the master's 11+12 merge into one honest-ledger slide and 13+14 into one usage/close slide. **Needs one re-render after the 27 Nov close.** |
+| [`moomoo-paper-trader.pptx`](moomoo-paper-trader.pptx) | The rendered deck: **12 slides**, 16:9 (1280×720 canvas), generated from `deck-draft.md`, **no speaker notes** (judges read the slides only, so they were removed), trimmed to scannable fragments with body type at 13–17pt, layout-audited clean. Slide map below; the master's 11+12 merge into one honest-ledger slide and 13+14 into one usage/close slide. **Needs one re-render after the 27 Nov close.** |
 | `README.md` | This index: rubric map, package contents, deck slide map, pre-submission checklist. |
 
 **Deck slide map** (PPTX index → master section):
