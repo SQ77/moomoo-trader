@@ -1,54 +1,43 @@
 {
   "source": "mcp",
-  "fetchedAt": "2026-11-26T03:20:38.098Z",
+  "fetchedAt": "2026-11-29T05:33:27.672Z",
   "account": {
     "id": "5830038",
     "market": "US",
     "title": "Moomoo x Qoder AI Paper Trading Agent Challenge"
   },
   "funds": {
-    "totalAsset": 100656.063,
-    "cash": 35769.753,
-    "buyingPower": 136425.816,
-    "marketValue": 64886.31,
-    "longValue": 64886.31,
+    "totalAsset": 100931.921,
+    "cash": 60468.451,
+    "buyingPower": 161400.372,
+    "marketValue": 40463.47,
+    "longValue": 40463.47,
     "shortValue": 0,
-    "unrealizedPnl": 359.497,
+    "unrealizedPnl": 772.487,
     "realizedPnl": null
   },
   "positions": [
+    {
+      "symbol": "US.TJX",
+      "name": "TJX Companies",
+      "side": "LONG",
+      "qty": 35,
+      "costPrice": 140.166,
+      "price": 143.77,
+      "marketValue": 5031.95,
+      "unrealizedPnl": 126.14,
+      "pnlRatio": 0.025712369618880473
+    },
     {
       "symbol": "US.XLP",
       "name": "Consumer Staples Select Sector SPDR Fund",
       "side": "LONG",
       "qty": 55,
       "costPrice": 92.375,
-      "price": 92.3,
-      "marketValue": 5076.5,
-      "unrealizedPnl": -4.125,
-      "pnlRatio": -0.0008119079837618403
-    },
-    {
-      "symbol": "US.XLE",
-      "name": "Energy Select Sector SPDR Fund",
-      "side": "LONG",
-      "qty": 131,
-      "costPrice": 60.323,
-      "price": 60.9,
-      "marketValue": 7977.9,
-      "unrealizedPnl": 75.587,
-      "pnlRatio": 0.009565174145848183
-    },
-    {
-      "symbol": "US.AAL",
-      "name": "American Airlines",
-      "side": "LONG",
-      "qty": 240,
-      "costPrice": 12.545,
-      "price": 12.57,
-      "marketValue": 3016.8,
-      "unrealizedPnl": 6,
-      "pnlRatio": 0.0019928258270227183
+      "price": 92.68,
+      "marketValue": 5097.4,
+      "unrealizedPnl": 16.775,
+      "pnlRatio": 0.003301759133964817
     },
     {
       "symbol": "US.XLK",
@@ -56,43 +45,10 @@
       "side": "LONG",
       "qty": 26,
       "costPrice": 153.394,
-      "price": 155.79,
-      "marketValue": 4050.54,
-      "unrealizedPnl": 62.296,
-      "pnlRatio": 0.015619906906397902
-    },
-    {
-      "symbol": "US.MRK",
-      "name": "Merck & Co",
-      "side": "LONG",
-      "qty": 35,
-      "costPrice": 141.775,
-      "price": 140.29,
-      "marketValue": 4910.15,
-      "unrealizedPnl": -51.975,
-      "pnlRatio": -0.010474343149356375
-    },
-    {
-      "symbol": "US.XLV",
-      "name": "The Health Care Select Sector SPDR® Fund",
-      "side": "LONG",
-      "qty": 27,
-      "costPrice": 183.01,
-      "price": 183.68,
-      "marketValue": 4959.36,
-      "unrealizedPnl": 18.09,
-      "pnlRatio": 0.0036610021310310914
-    },
-    {
-      "symbol": "US.TLT",
-      "name": "iShares 20+ Year Treasury Bond ETF",
-      "side": "LONG",
-      "qty": 120,
-      "costPrice": 82.7,
-      "price": 82.24,
-      "marketValue": 9868.8,
-      "unrealizedPnl": -55.2,
-      "pnlRatio": -0.005562273276904475
+      "price": 160.15,
+      "marketValue": 4163.9,
+      "unrealizedPnl": 175.656,
+      "pnlRatio": 0.04404344368097839
     },
     {
       "symbol": "US.DIA",
@@ -100,32 +56,43 @@
       "side": "LONG",
       "qty": 10,
       "costPrice": 489.265,
-      "price": 501.27,
-      "marketValue": 5012.7,
-      "unrealizedPnl": 120.05,
-      "pnlRatio": 0.024536805207811718
+      "price": 507.6,
+      "marketValue": 5076,
+      "unrealizedPnl": 183.35,
+      "pnlRatio": 0.03747457921576242
     },
     {
-      "symbol": "US.TJX",
-      "name": "TJX Companies",
+      "symbol": "US.XLE",
+      "name": "Energy Select Sector SPDR Fund",
+      "side": "LONG",
+      "qty": 131,
+      "costPrice": 60.323,
+      "price": 61.67,
+      "marketValue": 8078.77,
+      "unrealizedPnl": 176.457,
+      "pnlRatio": 0.022329791290220977
+    },
+    {
+      "symbol": "US.AAL",
+      "name": "American Airlines",
+      "side": "LONG",
+      "qty": 240,
+      "costPrice": 12.545,
+      "price": 12.81,
+      "marketValue": 3074.4,
+      "unrealizedPnl": 63.6,
+      "pnlRatio": 0.02112395376644081
+    },
+    {
+      "symbol": "US.MRK",
+      "name": "Merck & Co",
       "side": "LONG",
       "qty": 35,
-      "costPrice": 140.166,
-      "price": 146.09,
-      "marketValue": 5113.15,
-      "unrealizedPnl": 207.34,
-      "pnlRatio": 0.042264172481200867
-    },
-    {
-      "symbol": "US.IEF",
-      "name": "iShares 7-10 Year Treasury Bond ETF",
-      "side": "LONG",
-      "qty": 108,
-      "costPrice": 92.32,
-      "price": 92.06,
-      "marketValue": 9942.48,
-      "unrealizedPnl": -28.08,
-      "pnlRatio": -0.0028162911611785096
+      "costPrice": 141.775,
+      "price": 141.32,
+      "marketValue": 4946.2,
+      "unrealizedPnl": -15.925,
+      "pnlRatio": -0.0032093105272438726
     },
     {
       "symbol": "US.KRE",
@@ -133,12 +100,12 @@
       "side": "LONG",
       "qty": 71,
       "costPrice": 69.696,
-      "price": 69.83,
-      "marketValue": 4957.93,
-      "unrealizedPnl": 9.514,
-      "pnlRatio": 0.0019226354453627179
+      "price": 70.35,
+      "marketValue": 4994.85,
+      "unrealizedPnl": 46.434,
+      "pnlRatio": 0.009383608815426997
     }
   ],
   "orders": [],
-  "savedAt": "2026-11-26T03:20:38.121Z"
+  "savedAt": "2026-11-29T05:33:27.672Z"
 }
