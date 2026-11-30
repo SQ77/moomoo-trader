@@ -152,12 +152,10 @@ data/         runtime state and the committed decision log + every prompt versio
 docs/         runbook, prompt design notes v5–v10, the multi-agent architecture record
 evals/        evaluation protocol and 11 captured run folders
 submission/   the submission package: README, slides-explained.md, the deck
-_build/       skill packaging (stage/ = uploadable packages; src/ = upstream clone, ignored)
-dist/         packaged skill zips uploaded to Cloud Agents
 AGENTS.md     cloud agent record: prompt, config, schedule, change log, evaluations
 ```
 
-Third-party content: `_build/stage/` and `dist/` are the **official moomoo skill packages** (11 skills), vendored here because the agent pins 8 of them by numeric version. They are moomoo's material, not this entry's original work; `_build/src/` is the upstream clone and is git-ignored. [`dist/README.md`](dist/README.md) lists which packages are bound to the agent and which three are deliberately not.
+Third-party content: the 8 moomoo skills the agent pins are moomoo's official packages and are **not** redistributed here; AGENTS.md lists their IDs and pinned versions. Install them from moomoo.
 
 Licence: this repository carries no `LICENSE` file, so the entry's own code and documentation are all-rights-reserved by default, and nothing here grants rights in moomoo's skills or trademarks.
 

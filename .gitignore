@@ -9,3 +9,5 @@ data/.moomoo-mcp-tokens.json
 data/handbook.txt
 .tmp/
 submission/.qoder-office-pptx-locks/
+_build/
+dist/
