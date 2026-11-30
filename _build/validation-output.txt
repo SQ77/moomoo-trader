@@ -2,7 +2,7 @@
   "skills": [
     {
       "skill": "moomoo-comment-sentiment",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-comment-sentiment.zip",
+      "zip": "dist\\moomoo-comment-sentiment.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -25,7 +25,7 @@
     },
     {
       "skill": "moomoo-crypto",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-crypto.zip",
+      "zip": "dist\\moomoo-crypto.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -65,7 +65,7 @@
     },
     {
       "skill": "moomoo-grid-strategy",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-grid-strategy.zip",
+      "zip": "dist\\moomoo-grid-strategy.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -88,7 +88,7 @@
     },
     {
       "skill": "moomoo-news-search",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-news-search.zip",
+      "zip": "dist\\moomoo-news-search.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -111,7 +111,7 @@
     },
     {
       "skill": "moomoo-quote",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-quote.zip",
+      "zip": "dist\\moomoo-quote.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -187,7 +187,7 @@
     },
     {
       "skill": "moomoo-sim-trading",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-sim-trading.zip",
+      "zip": "dist\\moomoo-sim-trading.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -227,7 +227,7 @@
     },
     {
       "skill": "moomoo-stock-digest",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-stock-digest.zip",
+      "zip": "dist\\moomoo-stock-digest.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -250,7 +250,7 @@
     },
     {
       "skill": "moomoo-trading",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-trading.zip",
+      "zip": "dist\\moomoo-trading.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -290,7 +290,7 @@
     },
     {
       "skill": "moomoo-unusual-capital-flows",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-capital-flows.zip",
+      "zip": "dist\\moomoo-unusual-capital-flows.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -322,7 +322,7 @@
     },
     {
       "skill": "moomoo-unusual-derivatives-activity",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-derivatives-activity.zip",
+      "zip": "dist\\moomoo-unusual-derivatives-activity.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
@@ -354,7 +354,7 @@
     },
     {
       "skill": "moomoo-unusual-technical-signal-alerts",
-      "zip": "C:\\Users\\Shiqi\\Downloads\\moomoo-trading-agent\\dist\\moomoo-unusual-technical-signal-alerts.zip",
+      "zip": "dist\\moomoo-unusual-technical-signal-alerts.zip",
       "checks": {
         "zip_integrity": "ok",
         "duplicate_entries": "none",
