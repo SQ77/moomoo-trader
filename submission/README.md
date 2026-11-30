@@ -39,7 +39,7 @@ The **runnable package** is the repository itself:
 | `data/prompt/` (26 files) | The live v31 plus every superseded prompt v12–v30, the schedule wrapper v13–v15, and the shadow-auditor payloads. |
 | `evals/` | Evaluation protocol and **11 captured run folders** (p1 baselines on v3, v5, v9, v12, v14, v15, v19, and on `efficient` at agent v31 and **v39 / prompt v31**; p3, p5, p7). |
 | `docs/` | Runbook, prompt design notes v5–v10, and the multi-agent architecture record including the day-5 shadow-audit measurement. |
-| `server/`, `public/`, `scripts/` | Read-only dashboard, cloud sync, Telegram notifier, prompt-edit / eval / replay scripts. No npm dependencies; Node ≥ 20. |
+| `server/`, `public/`, `scripts/` | Read-only dashboard, cloud sync, Telegram notifier, eval / replay scripts. No npm dependencies; Node ≥ 20. |
 | *(moomoo skills)* | **Not in the repository.** The 8 moomoo skills the agent pins are moomoo's official Global Skills and are not redistributed here; their IDs and pinned versions are in `AGENTS.md`, and 3 more (live trading, crypto, grid) are deliberately not bound. They were packaged and uploaded to Cloud Agents during the build and removed from the repository before release. |
 | `.env.example` | Required keys. `.env` and OAuth tokens are git-ignored and never committed. |
 

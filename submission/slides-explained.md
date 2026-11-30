@@ -344,7 +344,7 @@ The render folds the old usage slide and the old package/close slide into one: f
 | Dashboard | local Node server, **zero npm dependencies**: KPI strip, equity and drawdown charts, positions, open orders, cloud sessions, decision log |
 | Channel | one-way Telegram push per finished run: time, title, one line per executed order, or "no orders". Read-only — nothing can instruct the agent back. **Hosted on Render** as a `--serve` web service with an external cron ping to stop free-tier spin-down. Its dedupe state is per-installation, git-ignored and capped at the last 50 ids, and a restart's cold start seeds the backlog rather than replaying it — so coverage is provable from the channel, not from this repo |
 | Eval harness | 7 prompts, **11 captured run folders**, an automated runner (`scripts/eval-run.mjs`) and a replay tool |
-| Edit tooling | `scripts/prompt-edit-rNN.mjs` asserts each replacement matches exactly once, prints a diff, refuses a partial write |
+| Edit tooling | each prompt revision was built by a one-shot script that asserted every replacement matched exactly once, printed a diff and refused a partial write; the scripts were removed at r47 and live in git history |
 
 **Visual (the four tiles):** a system diagram: Qoder Desktop (authoring, edit scripts, evals) → Cloud Agent template + schedule (execution) → moomoo MCP (data and paper account) → local dashboard + Telegram (observability); the shadow template drawn in grey marked "built, measured, unwired at r39", and the Telegram leg drawn from the hosted `--serve` service (Render, cron-woken) with the note "state per-instance: coverage lives on the channel, not in the repo".
 
